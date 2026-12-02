@@ -15,7 +15,25 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { CreditCard, Ban, Edit, User, Package, AlertTriangle } from 'lucide-react'
+import {
+  CreditCard,
+  Ban,
+  Edit,
+  User,
+  Package,
+  AlertTriangle,
+  Receipt,
+  Download,
+  Printer,
+  Send,
+} from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { baixarPdfRecibo, compartilharPdfRecibo, imprimirPdfRecibo } from '@/utils/reciboPdf'
 import { ModalPagamento } from './ModalPagamento'
 import {
   AlertDialog,
@@ -61,6 +79,28 @@ export const DetalhePedidoDrawer: React.FC<DetalhePedidoDrawerProps> = ({
 
   const etapa = infoEtapa(state, pedido.status)
   const statusInfo = { label: etapa.nome, cor: etapa.cor, texto: etapa.texto, bg: etapa.bg }
+
+  const dadosRecibo = {
+    pedido,
+    cliente,
+    pagamentos,
+    chavePix: state.config.chavePix,
+  }
+
+  const handleImprimirRecibo = () => {
+    if (!imprimirPdfRecibo(dadosRecibo)) {
+      baixarPdfRecibo(dadosRecibo)
+      toast.info('Recibo baixado. Abra o arquivo para imprimir.')
+    }
+  }
+
+  const handleEnviarRecibo = async () => {
+    const ok = await compartilharPdfRecibo(dadosRecibo)
+    if (!ok) {
+      baixarPdfRecibo(dadosRecibo)
+      toast.info('Recibo baixado. Anexe o arquivo na conversa com o cliente (WhatsApp...).')
+    }
+  }
 
   const handleConfirmarCancelamento = () => {
     dispatch({
@@ -137,6 +177,36 @@ export const DetalhePedidoDrawer: React.FC<DetalhePedidoDrawerProps> = ({
                   Registrar Pagamento
                 </Button>
               )}
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 text-xs border-[#DFC3AE] text-[#6B4B36] hover:text-[#0C1014]"
+                  >
+                    <Receipt className="w-3.5 h-3.5 mr-1" />
+                    Recibo
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="bg-white border-[#DFC3AE]">
+                  <DropdownMenuItem onClick={handleEnviarRecibo} className="text-xs">
+                    <Send className="w-3.5 h-3.5 mr-2" />
+                    Enviar (WhatsApp...)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleImprimirRecibo} className="text-xs">
+                    <Printer className="w-3.5 h-3.5 mr-2" />
+                    Imprimir
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => baixarPdfRecibo(dadosRecibo)}
+                    className="text-xs"
+                  >
+                    <Download className="w-3.5 h-3.5 mr-2" />
+                    Baixar PDF
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               {pedido.status !== 'cancelado' && pedido.status !== 'entregue' && (
                 <Button
