@@ -53,7 +53,7 @@ export function BarraAvisos({
         ))}
       </ul>
 
-      <div className="flex overflow-hidden w-full" aria-hidden="true">
+      <div className="barra-avisos__janela flex overflow-hidden w-full" aria-hidden="true">
         <div
           className="barra-avisos__faixa flex items-center will-change-transform"
           style={{ animationDuration: `${segundosPorVolta}s` }}

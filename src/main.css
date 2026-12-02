@@ -327,9 +327,15 @@ body {
    Elementos que o navegador desenha por conta própria, ajustados à identidade
    da Criartere. Só valem nas páginas da loja (<html data-area="loja">). */
 html[data-area='loja'] {
+  /* Nada na loja cria rolagem para os lados (no iPhone a página "escorregava") */
+  overflow-x: hidden;
+  overflow-x: clip;
   accent-color: #a5683f;
   caret-color: #a5683f;
   -webkit-tap-highlight-color: transparent;
+}
+html[data-area='loja'] body {
+  overflow-x: clip;
 }
 html[data-area='loja'] ::selection {
   background: #dfc3ae;
@@ -518,7 +524,14 @@ html[data-area='loja'] [data-sonner-toaster][data-y-position='bottom'] {
     transform: translateX(-50%);
   }
 }
+.barra-avisos,
+.barra-avisos__janela {
+  /* Prende a faixa animada dentro da barra (o Safari às vezes deixa vazar) */
+  contain: paint;
+  max-width: 100%;
+}
 .barra-avisos__faixa {
+  width: max-content;
   animation: barra-avisos-letreiro 28s linear infinite;
 }
 /* Pausa com o mouse em cima ou com foco no botão de fechar */

@@ -140,12 +140,15 @@ function LojaEstrutura() {
 
           <Link
             to="/"
-            className="flex items-center gap-2.5 shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 min-w-0"
             aria-label="Criartere — início da loja"
           >
-            <img src="/logo.png" alt="" className="w-9 h-9" />
-            <span className="leading-none">
-              <span className="block font-serif text-xl font-bold tracking-tight">Criartere</span>
+            <img src="/logo.png" alt="" className="w-9 h-9 shrink-0" />
+            {/* Em telas bem estreitas (até 359px) fica só o ícone, para não cortar o nome */}
+            <span className="leading-none min-w-0 hidden min-[360px]:block">
+              <span className="block font-serif text-lg min-[380px]:text-xl font-bold tracking-tight whitespace-nowrap">
+                Criartere
+              </span>
               <span className="hidden sm:block text-[10px] uppercase tracking-[0.2em] text-[#6B4B36] mt-0.5">
                 Impressão 3D &amp; Gráfica
               </span>
@@ -169,7 +172,7 @@ function LojaEstrutura() {
             </NavLink>
           </nav>
 
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
+          <div className="ml-auto flex items-center gap-0 min-[380px]:gap-0.5 sm:gap-2 shrink-0">
             {redes.length > 0 && (
               <div className="hidden lg:flex items-center gap-0.5 pr-2 mr-1 border-r border-[#DFC3AE]/70">
                 {redes.map((r) => (
