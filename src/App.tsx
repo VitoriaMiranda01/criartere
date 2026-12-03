@@ -6,6 +6,7 @@ import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { CriartereProvider } from '@/store/CriartereContext'
 import { ErroTela } from '@/components/common/ErroTela'
+import { FecharTeclado } from '@/components/common/FecharTeclado'
 
 import Layout from './components/Layout'
 import Login from './pages/Login'
@@ -73,6 +74,7 @@ const App = () => (
       <Toaster />
       <Sonner position="bottom-right" richColors />
       <BrowserRouter>
+        <FecharTeclado />
         <ErroTela>
           <Suspense fallback={<CarregandoTela />}>
             <Routes>
