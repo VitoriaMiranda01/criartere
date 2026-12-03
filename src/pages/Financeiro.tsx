@@ -295,16 +295,16 @@ export default function Financeiro() {
 
       {/* ABAS: RECEITAS (PEDIDOS) E DESPESAS */}
       <Tabs defaultValue="receitas" className="space-y-4">
-        <TabsList className="bg-white p-1 rounded-xl border border-[#DFC3AE]/70 shadow-xs h-11">
+        <TabsList className="w-full sm:w-auto bg-white p-1 rounded-xl border border-[#DFC3AE]/70 shadow-xs h-11">
           <TabsTrigger
             value="receitas"
-            className="data-[state=active]:bg-[#A5683F] data-[state=active]:text-white rounded-lg text-xs font-semibold px-4"
+            className="data-[state=active]:bg-[#A5683F] data-[state=active]:text-white rounded-lg text-xs font-semibold px-2.5 sm:px-4 flex-1 sm:flex-none"
           >
             Receitas &amp; Pedidos ({pedidosReceitas.length})
           </TabsTrigger>
           <TabsTrigger
             value="despesas"
-            className="data-[state=active]:bg-[#A5683F] data-[state=active]:text-white rounded-lg text-xs font-semibold px-4"
+            className="data-[state=active]:bg-[#A5683F] data-[state=active]:text-white rounded-lg text-xs font-semibold px-2.5 sm:px-4 flex-1 sm:flex-none"
           >
             Despesas &amp; Saídas ({despesasFiltradas.length})
           </TabsTrigger>

@@ -560,3 +560,21 @@ html[data-area='loja'] [data-sonner-toaster][data-y-position='bottom'] {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* Grade sem colunas definidas (o padrão no celular): a coluna nunca passa da tela.
+   Sem isso, um nome comprido ou uma fileira de fotos esticava a página para os lados.
+   Grades com grid-cols-* (inclusive sm:/lg:...) continuam valendo, por serem utilitários. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body {
+    overflow-wrap: break-word;
+  }
+}
+
+/* Loja: links e palavras compridas (ex.: link do Instagram na descrição) quebram de linha
+   em vez de sair da caixa */
+html[data-area='loja'] :is(h1, h2, h3, h4, p, li, dd, dt, label, blockquote) {
+  overflow-wrap: anywhere;
+}
