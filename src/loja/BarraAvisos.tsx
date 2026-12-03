@@ -7,6 +7,7 @@
    A animação está em main.css (.barra-avisos__faixa). */
 import { useState } from 'react'
 import { X } from 'lucide-react'
+import { separarFrases } from '@/lib/avisos'
 
 export function BarraAvisos({
   frases,
@@ -18,7 +19,7 @@ export function BarraAvisos({
   segundosPorVolta?: number
 }) {
   const [fechada, setFechada] = useState(false)
-  const lista = frases.map((f) => f.trim()).filter(Boolean)
+  const lista = separarFrases(frases)
   if (fechada || lista.length === 0) return null
 
   // Repete as frases até encher telas largas. A faixa é desenhada duas vezes e a

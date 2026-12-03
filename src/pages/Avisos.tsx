@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
+import { separarFrases } from '@/lib/avisos'
 
 const MAX_CARACTERES = 80
 const MAX_FRASES = 20
@@ -22,7 +23,7 @@ export default function Avisos() {
   const salvo = state.config
 
   const [ativa, setAtiva] = useState(salvo.barraAvisosAtiva)
-  const [frases, setFrases] = useState<string[]>(salvo.barraAvisos)
+  const [frases, setFrases] = useState<string[]>(() => separarFrases(salvo.barraAvisos))
   const [nova, setNova] = useState('')
 
   // Recarrega quando os valores salvos mudarem de verdade (ex.: outro aparelho salvou)
@@ -30,18 +31,22 @@ export default function Avisos() {
   useEffect(() => {
     const [a, f] = JSON.parse(chaveSalva) as [boolean, string[]]
     setAtiva(a)
-    setFrases(f)
+    setFrases(separarFrases(f))
   }, [chaveSalva])
 
-  const limpas = frases.map((f) => f.trim()).filter(Boolean)
+  // Avisos digitados juntos ("A • B") viram frases separadas
+  const limpas = separarFrases(frases)
   const alterado = JSON.stringify([ativa, limpas]) !== chaveSalva
 
   const adicionar = () => {
-    const t = nova.trim()
-    if (!t) return
-    if (frases.length >= MAX_FRASES) return void toast.error(`Use até ${MAX_FRASES} frases.`)
-    setFrases((l) => [...l, t])
+    const partes = separarFrases([nova])
+    if (partes.length === 0) return
+    if (frases.length + partes.length > MAX_FRASES)
+      return void toast.error(`Use até ${MAX_FRASES} frases.`)
+    setFrases((l) => [...l, ...partes])
     setNova('')
+    if (partes.length > 1)
+      toast.info(`Separamos em ${partes.length} frases. A barra já coloca o ✦ entre elas.`)
   }
   const atualizar = (i: number, v: string) => setFrases((l) => l.map((x, j) => (j === i ? v : x)))
   const remover = (i: number) => setFrases((l) => l.filter((_, j) => j !== i))
@@ -220,7 +225,8 @@ export default function Avisos() {
             </Button>
           </div>
           <p className="text-[10px] text-[#6B4B36]/90">
-            Até {MAX_CARACTERES} caracteres por frase. Aperte Enter para adicionar.
+            Até {MAX_CARACTERES} caracteres por frase. Aperte Enter para adicionar. Cada aviso numa
+            frase: se usar • para separar, viram frases separadas (a barra coloca o ✦).
           </p>
         </section>
 
