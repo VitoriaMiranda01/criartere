@@ -198,7 +198,7 @@ export default function ProdutoDetalhe() {
             {relacionados.map((p) => (
               <div
                 key={p.id}
-                className="shrink-0 snap-start w-[72%] min-[440px]:w-[46%] sm:w-[260px] lg:w-[calc((100%-3.75rem)/4)] flex"
+                className="shrink-0 snap-start w-[44%] min-[440px]:w-[42%] sm:w-[260px] lg:w-[calc((100%-3.75rem)/4)] flex"
               >
                 <div className="w-full flex flex-col [&>article]:flex-1">
                   <CardProduto produto={p} />

@@ -11,7 +11,6 @@ import {
 } from '@/loja/componentes'
 import { formatarPreco } from '@/loja/api'
 import { caminhoProduto } from '@/loja/seo-dados'
-import { PrecisaEntrar } from './PrecisaEntrar'
 
 export default function Carrinho() {
   useSeo({ titulo: 'Meu carrinho', indexar: false })
@@ -26,16 +25,9 @@ export default function Carrinho() {
     removerItem,
   } = useLoja()
 
+  // Visitante também usa o carrinho (fica guardado no aparelho); a conta só é pedida
+  // ao finalizar o pedido
   if (!sessaoVerificada) return <CarregandoLoja />
-  if (!usuario) {
-    return (
-      <PrecisaEntrar
-        icone={ShoppingBag}
-        titulo="Seu carrinho fica salvo na sua conta"
-        texto="Entre ou crie sua conta para montar seu carrinho e acessá-lo de qualquer aparelho."
-      />
-    )
-  }
   if (carregandoProdutos || (carregandoConta && carrinho.length === 0)) return <CarregandoLoja />
 
   const linhas = carrinho.map((item) => ({
@@ -195,7 +187,8 @@ export default function Carrinho() {
             </p>
           )}
           <Link
-            to="/finalizar"
+            to={usuario ? '/finalizar' : '/entrar'}
+            state={usuario ? undefined : { voltarPara: '/finalizar', motivo: 'finalizar' }}
             aria-disabled={disponiveis.length === 0}
             onClick={(e) => disponiveis.length === 0 && e.preventDefault()}
             className={`w-full h-12 rounded-lg text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
@@ -206,6 +199,11 @@ export default function Carrinho() {
           >
             Finalizar pedido <ArrowRight className="w-4 h-4" />
           </Link>
+          {!usuario && (
+            <p className="text-xs text-[#6B4B36] -mt-2 text-center">
+              Para enviar o pedido, entre ou crie sua conta. Seus produtos continuam no carrinho.
+            </p>
+          )}
           <p className="flex gap-2 text-xs text-[#6B4B36] bg-[#F7F3EA] rounded-lg p-3 leading-relaxed">
             <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#C48864]" aria-hidden="true" />
             Sem pagamento pelo site: você envia o pedido e combina entrega, frete e pagamento com a

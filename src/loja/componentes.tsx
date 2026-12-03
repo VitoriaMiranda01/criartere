@@ -271,7 +271,7 @@ export function PrecoProduto({
         className={cn(
           'font-serif font-bold',
           emPromocao ? 'text-[#B5533C]' : 'text-[#A5683F]',
-          tamanho === 'lg' ? 'text-3xl' : 'text-xl',
+          tamanho === 'lg' ? 'text-3xl' : 'text-lg sm:text-xl',
         )}
       >
         {emPromocao && <span className="sr-only">Por </span>}
@@ -312,14 +312,16 @@ export function CardProduto({ produto }: { produto: ProdutoVitrine }) {
             className="w-full transition-transform duration-500 group-hover:scale-[1.03]"
           />
         </Link>
-        <BotaoFavorito produto={produto} className="absolute top-3 right-3" />
-        <EtiquetaDesconto produto={produto} className="absolute top-3 left-3" />
+        <BotaoFavorito produto={produto} className="absolute top-2 right-2 sm:top-3 sm:right-3" />
+        <EtiquetaDesconto produto={produto} className="absolute top-2 left-2 sm:top-3 sm:left-3" />
       </div>
 
-      <div className="flex flex-col flex-1 p-4 gap-2">
+      {/* No celular o card fica enxuto (2 por linha): sem categoria, descrição, quantidade
+          e WhatsApp, que continuam na página do produto */}
+      <div className="flex flex-col flex-1 p-3 sm:p-4 gap-1.5 sm:gap-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           {produto.categoria ? (
-            <span className="text-[11px] uppercase tracking-widest text-[#6B4B36] font-semibold truncate">
+            <span className="hidden sm:inline text-[11px] uppercase tracking-widest text-[#6B4B36] font-semibold truncate">
               {produto.categoria}
             </span>
           ) : (
@@ -329,24 +331,31 @@ export function CardProduto({ produto }: { produto: ProdutoVitrine }) {
         </div>
 
         <Link to={caminhoProduto(produto)} className="hover:underline underline-offset-4">
-          <h3 className="font-serif text-lg font-semibold text-[#0C1014] leading-snug line-clamp-2">
+          <h3 className="font-serif text-[15px] sm:text-lg font-semibold text-[#0C1014] leading-snug line-clamp-2">
             {produto.nome}
           </h3>
         </Link>
 
         {produto.descricao && (
-          <p className="text-sm text-[#6B4B36] line-clamp-2 leading-relaxed">{produto.descricao}</p>
+          <div className="hidden sm:block">
+            <p className="text-sm text-[#6B4B36] line-clamp-2 leading-relaxed">
+              {produto.descricao}
+            </p>
+          </div>
         )}
 
         <PrecoProduto produto={produto} className="mt-auto pt-1" />
 
         <div className="flex items-center gap-2">
-          <SeletorQuantidade valor={quantidade} onChange={setQuantidade} tamanho="sm" />
+          <div className="hidden sm:block">
+            <SeletorQuantidade valor={quantidade} onChange={setQuantidade} tamanho="sm" />
+          </div>
           <button
             type="button"
             onClick={adicionar}
             disabled={adicionando}
-            className="flex-1 h-8 rounded-lg bg-[#A5683F] hover:bg-[#8C5636] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#A5683F]"
+            aria-label={adicionado ? undefined : `Adicionar ${produto.nome} ao carrinho`}
+            className="flex-1 h-9 sm:h-8 rounded-lg bg-[#A5683F] hover:bg-[#8C5636] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#A5683F]"
           >
             {adicionado ? (
               <>
@@ -359,7 +368,7 @@ export function CardProduto({ produto }: { produto: ProdutoVitrine }) {
             )}
           </button>
         </div>
-        <BotaoWhatsApp produto={produto} compacto className="w-full" />
+        <BotaoWhatsApp produto={produto} compacto className="hidden sm:flex w-full" />
       </div>
     </article>
   )

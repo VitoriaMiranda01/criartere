@@ -33,8 +33,8 @@ import { FaWhatsapp } from 'react-icons/fa'
 import { numeroWhatsApp } from '@/loja/api'
 
 const OPCOES_ORDEM = [
-  { valor: 'nome', rotulo: 'Ordem alfabética' },
   { valor: 'novos', rotulo: 'Novidades' },
+  { valor: 'nome', rotulo: 'Ordem alfabética' },
   { valor: 'menor', rotulo: 'Menor preço' },
   { valor: 'maior', rotulo: 'Maior preço' },
 ] as const
@@ -165,7 +165,7 @@ export default function Catalogo({
     const desvio = ativa.getBoundingClientRect().left - fila.getBoundingClientRect().left
     fila.scrollLeft += desvio - (fila.clientWidth - ativa.offsetWidth) / 2
   }, [categoria, categoriasLoja])
-  const [ordem, setOrdem] = useState<'nome' | 'menor' | 'maior' | 'novos'>('nome')
+  const [ordem, setOrdem] = useState<'nome' | 'menor' | 'maior' | 'novos'>('novos')
   // Página inicial: banners, cards de categoria e as seções do painel (sem busca nem filtros;
   // a busca fica na lupa do cabeçalho)
   const vitrineInicio = !linha && !categoria && !modoBusca
@@ -195,7 +195,10 @@ export default function Catalogo({
     return [...filtrados].sort((a, b) => {
       if (ordem === 'menor') return a.preco - b.preco
       if (ordem === 'maior') return b.preco - a.preco
-      if (ordem === 'novos') return b.criadoEm.localeCompare(a.criadoEm)
+      if (ordem === 'novos') {
+        const d = b.criadoEm.localeCompare(a.criadoEm)
+        if (d !== 0) return d
+      }
       return a.nome.localeCompare(b.nome, 'pt-BR')
     })
   }, [produtos, busca, categoria, ordem])
@@ -516,7 +519,7 @@ export default function Catalogo({
                 <p className="text-xs text-[#6B4B36] mb-3" aria-live="polite">
                   {lista.length} {lista.length === 1 ? 'produto' : 'produtos'}
                 </p>
-                <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6 gap-4 sm:gap-5">
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6 gap-3 sm:gap-5">
                   {lista.map((p) => (
                     <CardProduto key={p.id} produto={p} />
                   ))}

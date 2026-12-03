@@ -1,7 +1,7 @@
 /* Estado da loja virtual: sessão do cliente, vitrine, favoritos e carrinho.
    É independente do store do painel administrativo (CriartereContext). */
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import {
@@ -30,13 +30,44 @@ import {
 import { mapaDeLinhas, MapaLinhas } from './seo-dados'
 import type { SecaoInicio } from '@/types/criartere'
 
-/** O que o visitante queria fazer antes de ser levado ao login */
-interface AcaoPendente {
-  tipo: 'carrinho' | 'favorito'
-  produtoId: string
-  quantidade?: number
+/* Visitante (sem conta): carrinho e favoritos ficam guardados no próprio aparelho.
+   Ao entrar na conta, eles são juntados ao que já está na conta. */
+const CHAVE_CARRINHO_LOCAL = 'criartere-carrinho-visitante'
+const CHAVE_FAVORITOS_LOCAL = 'criartere-favoritos-visitante'
+const PREFIXO_ITEM_LOCAL = 'local:'
+
+function lerLocal<T>(chave: string, padrao: T): T {
+  try {
+    const v = JSON.parse(localStorage.getItem(chave) || 'null')
+    return Array.isArray(v) ? (v as T) : padrao
+  } catch {
+    return padrao
+  }
 }
-const CHAVE_PENDENTE = 'criartere-acao-pendente'
+function gravarLocal(chave: string, valor: unknown[]) {
+  try {
+    if (valor.length) localStorage.setItem(chave, JSON.stringify(valor))
+    else localStorage.removeItem(chave)
+  } catch {
+    // sem armazenamento: vale até fechar a página
+  }
+}
+const carrinhoLocal = (): ItemCarrinho[] =>
+  lerLocal<{ produtoId: string; quantidade: number }[]>(CHAVE_CARRINHO_LOCAL, [])
+    .filter((i) => i && typeof i.produtoId === 'string')
+    .map((i) => ({
+      id: PREFIXO_ITEM_LOCAL + i.produtoId,
+      produtoId: i.produtoId,
+      quantidade: Math.max(1, Math.min(999, Math.round(Number(i.quantidade)) || 1)),
+    }))
+const gravarCarrinhoLocal = (itens: ItemCarrinho[]) =>
+  gravarLocal(
+    CHAVE_CARRINHO_LOCAL,
+    itens.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade })),
+  )
+const favoritosLocal = () =>
+  new Set(lerLocal<string[]>(CHAVE_FAVORITOS_LOCAL, []).filter((x) => typeof x === 'string'))
+const gravarFavoritosLocal = (ids: Set<string>) => gravarLocal(CHAVE_FAVORITOS_LOCAL, [...ids])
 
 export interface UsuarioLoja {
   id: string
@@ -80,7 +111,6 @@ const LojaContext = createContext<LojaContextValue | null>(null)
 
 export function LojaProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
-  const location = useLocation()
 
   const [sessaoVerificada, setSessaoVerificada] = useState(false)
   const [usuario, setUsuario] = useState<UsuarioLoja | null>(null)
@@ -123,6 +153,17 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
     if (!usuarioRef.current) return
     setCarregandoConta(true)
     try {
+      // O que foi guardado no aparelho antes de entrar passa para a conta
+      const locais = carrinhoLocal()
+      const favsLocais = favoritosLocal()
+      if (locais.length || favsLocais.size) {
+        await Promise.all([
+          ...locais.map((i) => adicionarAoCarrinho(i.produtoId, i.quantidade)),
+          ...[...favsLocais].map((id) => adicionarFavorito(id)),
+        ])
+        gravarCarrinhoLocal([])
+        gravarFavoritosLocal(new Set())
+      }
       const [favs, itens] = await Promise.all([listarFavoritos(), listarCarrinho()])
       setFavoritos(new Set(favs))
       setCarrinho(itens)
@@ -168,9 +209,10 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
       provedores: string[] = [],
     ) => {
       if (!id || !email) {
+        usuarioRef.current = null
         setUsuario(null)
-        setFavoritos(new Set())
-        setCarrinho([])
+        setFavoritos(favoritosLocal())
+        setCarrinho(carrinhoLocal())
         setSessaoVerificada(true)
         return
       }
@@ -234,58 +276,19 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('visibilitychange', aoVoltar)
   }, [recarregarVitrine, carregarConta])
 
-  // Visitante tentando usar algo da conta: leva para o login e volta depois
-  const exigirLogin = useCallback(
-    (mensagem: string) => {
-      if (usuarioRef.current) return false
-      toast(mensagem, { description: 'Entre ou crie sua conta gratuitamente.' })
-      navigate('/entrar', { state: { voltarPara: location.pathname + location.search } })
-      return true
-    },
-    [navigate, location.pathname, location.search],
-  )
-
-  // ---------- Ação pendente ----------
-  // Visitante que tocou em "Adicionar" ou no coração vai para o login; ao voltar logado,
-  // a ação é concluída sozinha (sem precisar procurar o produto de novo). Fica no
-  // sessionStorage para sobreviver ao vaivém do login com Google.
-  const guardarPendente = (acao: AcaoPendente) => {
-    try {
-      sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify({ ...acao, em: Date.now() }))
-    } catch {
-      // sem armazenamento: a pessoa só precisa tocar de novo depois de entrar
-    }
-  }
-  useEffect(() => {
-    if (!usuario || produtos.length === 0) return
-    let acao: (AcaoPendente & { em: number }) | null = null
-    try {
-      acao = JSON.parse(sessionStorage.getItem(CHAVE_PENDENTE) || 'null')
-      sessionStorage.removeItem(CHAVE_PENDENTE)
-    } catch {
-      return
-    }
-    if (!acao || Date.now() - acao.em > 30 * 60_000) return
-    const produto = produtos.find((p) => p.id === acao.produtoId)
-    if (!produto) return
-    if (acao.tipo === 'carrinho') {
-      adicionarCarrinhoRef.current?.(produto, acao.quantidade ?? 1)
-    } else {
-      setFavoritos((atual) => new Set(atual).add(produto.id))
-      adicionarFavorito(produto.id)
-        .then(() => toast.success('Adicionado aos favoritos'))
-        .catch(() => undefined)
-    }
-  }, [usuario, produtos])
-
   // ---------- Ações ----------
   const alternarFavorito = useCallback(
     async (produto: ProdutoVitrine) => {
-      if (exigirLogin('Entre na sua conta para salvar favoritos.')) {
-        guardarPendente({ tipo: 'favorito', produtoId: produto.id })
+      const era = favoritos.has(produto.id)
+      if (!usuarioRef.current) {
+        const novo = new Set(favoritos)
+        if (era) novo.delete(produto.id)
+        else novo.add(produto.id)
+        setFavoritos(novo)
+        gravarFavoritosLocal(novo)
+        toast.success(era ? 'Removido dos favoritos' : 'Adicionado aos favoritos')
         return
       }
-      const era = favoritos.has(produto.id)
       setFavoritos((atual) => {
         const novo = new Set(atual)
         if (era) novo.delete(produto.id)
@@ -306,31 +309,40 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
         toast.error(`Não foi possível atualizar os favoritos. ${mensagemErroLoja(e)}`)
       }
     },
-    [exigirLogin, favoritos],
+    [favoritos],
   )
 
   const adicionarCarrinho = useCallback(
     async (produto: ProdutoVitrine, quantidade: number) => {
-      if (exigirLogin('Entre na sua conta para usar o carrinho.')) {
-        guardarPendente({ tipo: 'carrinho', produtoId: produto.id, quantidade })
-        return false
+      const avisar = () =>
+        toast.success(`${produto.nome} adicionado ao carrinho`, {
+          action: { label: 'Ver carrinho', onClick: () => navigate('/carrinho') },
+        })
+      if (!usuarioRef.current) {
+        const atual = carrinhoLocal()
+        const existente = atual.find((i) => i.produtoId === produto.id)
+        const novo = existente
+          ? atual.map((i) =>
+              i === existente ? { ...i, quantidade: Math.min(999, i.quantidade + quantidade) } : i,
+            )
+          : [...atual, { id: PREFIXO_ITEM_LOCAL + produto.id, produtoId: produto.id, quantidade }]
+        gravarCarrinhoLocal(novo)
+        setCarrinho(novo)
+        avisar()
+        return true
       }
       try {
         await adicionarAoCarrinho(produto.id, quantidade)
         setCarrinho(await listarCarrinho())
-        toast.success(`${produto.nome} adicionado ao carrinho`, {
-          action: { label: 'Ver carrinho', onClick: () => navigate('/carrinho') },
-        })
+        avisar()
         return true
       } catch (e) {
         toast.error(`Não foi possível adicionar ao carrinho. ${mensagemErroLoja(e)}`)
         return false
       }
     },
-    [exigirLogin, navigate],
+    [navigate],
   )
-  const adicionarCarrinhoRef = useRef(adicionarCarrinho)
-  adicionarCarrinhoRef.current = adicionarCarrinho
 
   const alterarQuantidade = useCallback(async (itemId: string, quantidade: number) => {
     const q = Math.max(1, Math.min(999, Math.round(quantidade) || 1))
@@ -339,6 +351,12 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
       anterior = atual
       return atual.map((i) => (i.id === itemId ? { ...i, quantidade: q } : i))
     })
+    if (itemId.startsWith(PREFIXO_ITEM_LOCAL)) {
+      gravarCarrinhoLocal(
+        carrinhoLocal().map((i) => (i.id === itemId ? { ...i, quantidade: q } : i)),
+      )
+      return
+    }
     try {
       await alterarQuantidadeItem(itemId, q)
     } catch (e) {
@@ -353,6 +371,10 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
       anterior = atual
       return atual.filter((i) => i.id !== itemId)
     })
+    if (itemId.startsWith(PREFIXO_ITEM_LOCAL)) {
+      gravarCarrinhoLocal(carrinhoLocal().filter((i) => i.id !== itemId))
+      return
+    }
     try {
       await removerItemCarrinho(itemId)
     } catch (e) {

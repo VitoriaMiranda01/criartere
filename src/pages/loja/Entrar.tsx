@@ -20,6 +20,8 @@ import { CarregandoLoja } from '@/loja/componentes'
 interface EstadoNavegacao {
   voltarPara?: string
   modo?: 'entrar' | 'cadastrar'
+  /** Veio do carrinho para finalizar o pedido */
+  motivo?: 'finalizar'
 }
 
 export default function Entrar() {
@@ -150,9 +152,11 @@ export default function Entrar() {
           {modo === 'entrar' ? 'Entrar' : 'Criar conta'}
         </h1>
         <p className="text-sm text-[#6B4B36] mt-1 mb-4">
-          {modo === 'entrar'
-            ? 'Bem-vinda(o) de volta! Acesse seus favoritos e seu carrinho.'
-            : 'É rápido e gratuito: salve favoritos e monte seu carrinho.'}
+          {navState.motivo === 'finalizar'
+            ? 'Para enviar seu pedido, entre ou crie sua conta. Seus produtos continuam no carrinho.'
+            : modo === 'entrar'
+              ? 'Bem-vinda(o) de volta! Acesse seus favoritos e seu carrinho.'
+              : 'É rápido e gratuito: salve favoritos e monte seu carrinho.'}
         </p>
 
         <BotaoGoogle

@@ -104,7 +104,7 @@ export default function Finalizar() {
       <PrecisaEntrar
         icone={ShoppingBag}
         titulo="Entre para finalizar seu pedido"
-        texto="Seu carrinho fica salvo na sua conta."
+        texto="Seus produtos continuam no carrinho. Depois de entrar, é só conferir e enviar."
       />
     )
   }
