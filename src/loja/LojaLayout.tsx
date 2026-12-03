@@ -1,5 +1,5 @@
 /* Estrutura das páginas da loja virtual: cabeçalho, conteúdo e rodapé */
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { FaWhatsapp, FaInstagram, FaTiktok } from 'react-icons/fa'
@@ -98,6 +98,29 @@ function LojaEstrutura() {
   }, [caminho])
   const telaFocada = caminho === '/entrar' || caminho === '/finalizar'
   const [menuAberto, setMenuAberto] = useState(false)
+  // Menu do celular: rola sozinho (altura até o fim da tela) e trava a página de trás
+  const cabecalhoRef = useRef<HTMLElement>(null)
+  const [alturaMenu, setAlturaMenu] = useState<number>()
+  useLayoutEffect(() => {
+    if (!menuAberto) return
+    const medir = () => {
+      const base = cabecalhoRef.current?.querySelector(':scope > div')?.getBoundingClientRect()
+      if (base) setAlturaMenu(Math.max(160, window.innerHeight - base.bottom))
+    }
+    medir()
+    const html = document.documentElement
+    const anterior = { overflow: html.style.overflow, overscroll: html.style.overscrollBehavior }
+    html.style.overflow = 'hidden'
+    html.style.overscrollBehavior = 'none'
+    window.addEventListener('resize', medir)
+    return () => {
+      html.style.overflow = anterior.overflow
+      html.style.overscrollBehavior = anterior.overscroll
+      window.removeEventListener('resize', medir)
+    }
+  }, [menuAberto])
+  // Trocou de tela (ex.: pelo voltar do celular): fecha o menu
+  useEffect(() => setMenuAberto(false), [caminho])
   const ehAdmin = usuario?.papel === 'admin' || usuario?.papel === 'desenvolvedor'
   const whatsapp = numeroWhatsApp(contato?.whatsapp ?? '')
   // Redes sociais (links em Configurações; sem link, o ícone não aparece)
@@ -126,7 +149,7 @@ function LojaEstrutura() {
       {/* Letreiro de avisos (configurado em Loja virtual → Avisos); fora das telas focadas */}
       {!telaFocada && <BarraAvisos frases={avisos} />}
 
-      <header className="sticky top-0 z-40 bg-[#F7F3EA]/90 backdrop-blur border-b border-[#DFC3AE]/60">
+      <header ref={cabecalhoRef} className="sticky top-0 z-40 bg-[#F7F3EA]/90 backdrop-blur border-b border-[#DFC3AE]/60">
         <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center gap-2 sm:gap-4">
           <button
             type="button"
@@ -277,7 +300,8 @@ function LojaEstrutura() {
 
         {menuAberto && (
           <nav
-            className="lg:hidden border-t border-[#DFC3AE]/60 bg-[#F7F3EA] px-4 py-2 flex flex-col"
+            className="lg:hidden border-t border-[#DFC3AE]/60 bg-[#F7F3EA] px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col overflow-y-auto overscroll-contain"
+            style={{ maxHeight: alturaMenu }}
             aria-label="Loja"
           >
             {[
