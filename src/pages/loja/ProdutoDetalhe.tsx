@@ -1,8 +1,15 @@
-import { useState } from 'react'
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
+import { useState, type MouseEvent } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, PackageX, ShoppingBag } from 'lucide-react'
 import { useSeo } from '@/lib/seo'
-import { caminhoProduto, descricaoProduto, idDoCaminho, jsonLdProduto } from '@/loja/seo-dados'
+import {
+  caminhoCategoria,
+  caminhoProduto,
+  descricaoProduto,
+  idDoCaminho,
+  jsonLdProduto,
+} from '@/loja/seo-dados'
+import { lerOrigem } from '@/loja/origemProduto'
 import { useLoja } from '@/loja/LojaContext'
 import { FaixaComSetas } from '@/loja/FaixaComSetas'
 import {
@@ -28,6 +35,7 @@ import {
 export default function ProdutoDetalhe() {
   const { id: parametro } = useParams()
   const location = useLocation()
+  const navigate = useNavigate()
   const id = idDoCaminho(parametro)
   const { produtos, carregandoProdutos, erroProdutos, adicionarCarrinho } = useLoja()
   const produto = produtos.find((p) => p.id === id)
@@ -58,7 +66,7 @@ export default function ProdutoDetalhe() {
 
   // Endereço antigo (só o código) ou nome desatualizado: vai para o endereço amigável
   if (produto && location.pathname !== caminhoProduto(produto)) {
-    return <Navigate to={caminhoProduto(produto)} replace />
+    return <Navigate to={caminhoProduto(produto)} state={location.state} replace />
   }
 
   if (!produto) {
@@ -83,6 +91,18 @@ export default function ProdutoDetalhe() {
     .filter((p) => p.id !== produto.id && produto.categoria && p.categoria === produto.categoria)
     .slice(0, 4)
 
+  // "Voltar ao catálogo": volta à lista de onde o produto foi aberto (categoria, busca...),
+  // no mesmo ponto da rolagem. Sem lista de origem (link direto), vai para a categoria.
+  const origem = lerOrigem(location.state)
+  const voltarPara =
+    origem?.origem ?? (produto.categoria ? caminhoCategoria(produto.categoria) : '/')
+  const posicaoHistorico = (window.history.state as { idx?: number } | null)?.idx ?? 0
+  const voltar = (e: MouseEvent) => {
+    if (!origem || posicaoHistorico < origem.passos) return
+    e.preventDefault()
+    navigate(-origem.passos)
+  }
+
   const adicionar = async () => {
     setAdicionando(true)
     const ok = await adicionarCarrinho(produto, quantidade)
@@ -96,7 +116,8 @@ export default function ProdutoDetalhe() {
   return (
     <div className="space-y-12">
       <Link
-        to="/"
+        to={voltarPara}
+        onClick={voltar}
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B4B36] hover:text-[#0C1014]"
       >
         <ArrowLeft className="w-4 h-4" /> Voltar ao catálogo

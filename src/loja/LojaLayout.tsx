@@ -1,6 +1,6 @@
 /* Estrutura das páginas da loja virtual: cabeçalho, conteúdo e rodapé */
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { FaWhatsapp, FaInstagram, FaTiktok } from 'react-icons/fa'
 import {
@@ -41,6 +41,9 @@ import {
 } from './seo-dados'
 import { BarraAvisos } from './BarraAvisos'
 import { BuscaCabecalho } from './BuscaLoja'
+
+/** Posição da rolagem de cada tela já visitada (pela chave do histórico) */
+const rolagemPorTela = new Map<string, number>()
 
 export default function LojaLayout() {
   // Ativa os estilos da loja (avisos, barras de rolagem, seleção de texto, preenchimento automático)
@@ -89,9 +92,37 @@ function LojaEstrutura() {
   // (sem rodapé, sem rolagem)
   const local = useLocation()
   const caminho = local.pathname
-  // Ao abrir outra página da loja, começa do topo (links "Ver todos" e de categoria descem
-  // até os produtos por conta própria)
+  // Guarda onde cada tela estava rolada, para voltar ao mesmo ponto (botão voltar do
+  // celular/navegador ou "Voltar ao catálogo" no produto)
+  const tipoNavegacao = useNavigationType()
+  const chaveTela = useRef(local.key)
+  chaveTela.current = local.key
   useEffect(() => {
+    let quadro = 0
+    const aoRolar = () => {
+      cancelAnimationFrame(quadro)
+      quadro = requestAnimationFrame(() => rolagemPorTela.set(chaveTela.current, window.scrollY))
+    }
+    window.addEventListener('scroll', aoRolar, { passive: true })
+    return () => {
+      cancelAnimationFrame(quadro)
+      window.removeEventListener('scroll', aoRolar)
+    }
+  }, [])
+  // Ao abrir outra página da loja, começa do topo (links "Ver todos" e de categoria descem
+  // até os produtos por conta própria). Ao voltar, retoma a rolagem de antes.
+  useEffect(() => {
+    const salva = tipoNavegacao === 'POP' ? rolagemPorTela.get(local.key) : undefined
+    if (salva !== undefined) {
+      // Espera a lista aparecer antes de rolar
+      let tentativas = 0
+      const rolar = () => {
+        window.scrollTo({ top: salva })
+        if (Math.abs(window.scrollY - salva) > 2 && tentativas++ < 20) setTimeout(rolar, 50)
+      }
+      requestAnimationFrame(rolar)
+      return
+    }
     const estado = local.state as { rolarParaProdutos?: boolean } | null
     if (!estado?.rolarParaProdutos && !local.hash) window.scrollTo({ top: 0 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -149,7 +180,10 @@ function LojaEstrutura() {
       {/* Letreiro de avisos (configurado em Loja virtual → Avisos); fora das telas focadas */}
       {!telaFocada && <BarraAvisos frases={avisos} />}
 
-      <header ref={cabecalhoRef} className="sticky top-0 z-40 bg-[#F7F3EA]/90 backdrop-blur border-b border-[#DFC3AE]/60">
+      <header
+        ref={cabecalhoRef}
+        className="sticky top-0 z-40 bg-[#F7F3EA]/90 backdrop-blur border-b border-[#DFC3AE]/60"
+      >
         <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center gap-2 sm:gap-4">
           <button
             type="button"
