@@ -9,7 +9,6 @@ import {
   idDoCaminho,
   jsonLdProduto,
 } from '@/loja/seo-dados'
-import { lerOrigem } from '@/loja/origemProduto'
 import { useLoja } from '@/loja/LojaContext'
 import { FaixaComSetas } from '@/loja/FaixaComSetas'
 import {
@@ -66,7 +65,7 @@ export default function ProdutoDetalhe() {
 
   // Endereço antigo (só o código) ou nome desatualizado: vai para o endereço amigável
   if (produto && location.pathname !== caminhoProduto(produto)) {
-    return <Navigate to={caminhoProduto(produto)} state={location.state} replace />
+    return <Navigate to={caminhoProduto(produto)} replace />
   }
 
   if (!produto) {
@@ -91,16 +90,15 @@ export default function ProdutoDetalhe() {
     .filter((p) => p.id !== produto.id && produto.categoria && p.categoria === produto.categoria)
     .slice(0, 4)
 
-  // "Voltar ao catálogo": volta à lista de onde o produto foi aberto (categoria, busca...),
-  // no mesmo ponto da rolagem. Sem lista de origem (link direto), vai para a categoria.
-  const origem = lerOrigem(location.state)
-  const voltarPara =
-    origem?.origem ?? (produto.categoria ? caminhoCategoria(produto.categoria) : '/')
-  const posicaoHistorico = (window.history.state as { idx?: number } | null)?.idx ?? 0
+  // "Voltar": igual ao voltar do celular (tela anterior, no mesmo ponto da rolagem).
+  // Quem abriu o produto por um link direto não tem tela anterior no site: vai para
+  // a categoria do produto.
+  const temTelaAnterior = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0
+  const voltarPara = produto.categoria ? caminhoCategoria(produto.categoria) : '/'
   const voltar = (e: MouseEvent) => {
-    if (!origem || posicaoHistorico < origem.passos) return
+    if (!temTelaAnterior) return
     e.preventDefault()
-    navigate(-origem.passos)
+    navigate(-1)
   }
 
   const adicionar = async () => {
@@ -120,7 +118,7 @@ export default function ProdutoDetalhe() {
         onClick={voltar}
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B4B36] hover:text-[#0C1014]"
       >
-        <ArrowLeft className="w-4 h-4" /> Voltar ao catálogo
+        <ArrowLeft className="w-4 h-4" /> Voltar
       </Link>
 
       <article className="grid md:grid-cols-2 gap-6 md:gap-10 items-start">

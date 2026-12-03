@@ -1,13 +1,12 @@
 /* Componentes visuais da loja virtual */
 import type { ComponentType, ReactNode } from 'react'
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { FaWhatsapp } from 'react-icons/fa'
 import { Heart, Minus, Plus, ShoppingBag, ImageOff, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { caminhoProduto } from './seo-dados'
 import { useLoja } from './LojaContext'
-import { origemParaLink } from './origemProduto'
 import {
   ProdutoVitrine,
   formatarPreco,
@@ -250,7 +249,10 @@ export function PrecoProduto({
     <p className={cn('flex items-baseline flex-wrap gap-x-2', className)}>
       {produto.precoAPartirDe && (
         <span
-          className={cn('font-semibold text-[#6B4B36]', tamanho === 'lg' ? 'text-sm' : 'text-xs')}
+          className={cn(
+            'font-semibold text-[#6B4B36]',
+            tamanho === 'lg' ? 'text-sm' : 'text-xs',
+          )}
         >
           a partir de
         </span>
@@ -283,7 +285,6 @@ export function PrecoProduto({
 /** Card de produto do catálogo */
 export function CardProduto({ produto }: { produto: ProdutoVitrine }) {
   const { adicionarCarrinho } = useLoja()
-  const origem = origemParaLink(useLocation())
   const [quantidade, setQuantidade] = useState(1)
   const [adicionando, setAdicionando] = useState(false)
   const [adicionado, setAdicionado] = useState(false)
@@ -304,7 +305,6 @@ export function CardProduto({ produto }: { produto: ProdutoVitrine }) {
       <div className="relative">
         <Link
           to={caminhoProduto(produto)}
-          state={origem}
           className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C48864]"
         >
           <ImagemProduto
@@ -329,11 +329,7 @@ export function CardProduto({ produto }: { produto: ProdutoVitrine }) {
           <BadgeDisponibilidade produto={produto} />
         </div>
 
-        <Link
-          to={caminhoProduto(produto)}
-          state={origem}
-          className="hover:underline underline-offset-4"
-        >
+        <Link to={caminhoProduto(produto)} className="hover:underline underline-offset-4">
           <h3 className="font-serif text-lg font-semibold text-[#0C1014] leading-snug line-clamp-2">
             {produto.nome}
           </h3>
