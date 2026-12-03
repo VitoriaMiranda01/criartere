@@ -37,7 +37,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     // Uma versão nova assumiu: oferece recarregar (sem interromper o que está sendo digitado)
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!jaControlado) return
-      toast('Nova versão do sistema disponível.', {
+      toast('Nova versão do site disponível.', {
         duration: Infinity,
         action: { label: 'Atualizar', onClick: () => window.location.reload() },
       })
