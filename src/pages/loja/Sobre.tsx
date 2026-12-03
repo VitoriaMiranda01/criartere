@@ -67,7 +67,7 @@ export default function Sobre() {
           aria-hidden="true"
         />
         <div className="relative max-w-3xl">
-          <p className="text-[11px] uppercase tracking-[0.25em] text-[#A5683F] font-bold mb-3">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-[#8C5636] font-bold mb-3">
             Criartere
           </p>
           <h1 className="font-serif text-3xl sm:text-5xl font-semibold leading-[1.1] text-[#0C1014]">

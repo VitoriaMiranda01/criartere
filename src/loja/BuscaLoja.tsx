@@ -165,7 +165,7 @@ export function BuscaCabecalho() {
                               {p.categoria}
                             </span>
                           </span>
-                          <span className="text-sm font-semibold text-[#A5683F] shrink-0">
+                          <span className="text-sm font-semibold text-[#8C5636] shrink-0">
                             {p.precoAPartirDe && (
                               <span className="block text-[10px] font-medium text-[#6B4B36] text-right">
                                 a partir de
@@ -179,7 +179,7 @@ export function BuscaCabecalho() {
                     <li>
                       <Link
                         to={caminhoBusca(termo)}
-                        className="flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-[#A5683F] hover:bg-[#F7F3EA] focus:bg-[#F7F3EA] focus:outline-none"
+                        className="flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-[#8C5636] hover:bg-[#F7F3EA] focus:bg-[#F7F3EA] focus:outline-none"
                       >
                         Ver todos os resultados <ArrowRight className="w-4 h-4" />
                       </Link>

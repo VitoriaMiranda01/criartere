@@ -335,7 +335,7 @@ export default function Finalizar() {
                     <Icone
                       className={cn(
                         'w-5 h-5 shrink-0 mt-0.5',
-                        entrega === valor ? 'text-[#A5683F]' : 'text-[#6B4B36]/70',
+                        entrega === valor ? 'text-[#8C5636]' : 'text-[#6B4B36]/70',
                       )}
                       aria-hidden="true"
                     />
@@ -458,7 +458,7 @@ export default function Finalizar() {
                     type="button"
                     onClick={aplicarCupom}
                     disabled={conferindoCupom}
-                    className="h-11 px-4 shrink-0 rounded-lg border border-[#A5683F] text-sm font-semibold text-[#A5683F] hover:bg-[#F6EDE7] transition-colors disabled:opacity-60 inline-flex items-center justify-center min-w-[84px]"
+                    className="h-11 px-4 shrink-0 rounded-lg border border-[#A5683F] text-sm font-semibold text-[#8C5636] hover:bg-[#F6EDE7] transition-colors disabled:opacity-60 inline-flex items-center justify-center min-w-[84px]"
                   >
                     {conferindoCupom ? (
                       <span

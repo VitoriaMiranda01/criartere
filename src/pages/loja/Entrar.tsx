@@ -264,7 +264,7 @@ export default function Entrar() {
               setModo(modo === 'entrar' ? 'cadastrar' : 'entrar')
               setErro('')
             }}
-            className="text-sm font-semibold text-[#A5683F] hover:text-[#8C5636] underline-offset-4 hover:underline"
+            className="text-sm font-semibold text-[#8C5636] hover:text-[#6B4B36] underline-offset-4 hover:underline"
           >
             {modo === 'entrar' ? 'Ainda não tem conta? Criar conta' : 'Já tenho conta. Entrar'}
           </button>

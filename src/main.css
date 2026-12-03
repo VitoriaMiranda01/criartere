@@ -550,3 +550,13 @@ html[data-area='loja'] [data-sonner-toaster][data-y-position='bottom'] {
     display: none;
   }
 }
+
+/* No celular, campos de digitação com letra menor que 16px fazem o iPhone dar zoom
+   sozinho ao tocar (e a tela fica ampliada). Em telas de toque, mínimo de 16px. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}

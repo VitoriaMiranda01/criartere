@@ -105,7 +105,7 @@ function FaixaProdutos({ chave, titulo, produtos, verTodos }: SecaoMontada) {
           <Link
             to={verTodos}
             aria-label={`Ver todos os produtos de ${titulo}`}
-            className="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-[#A5683F] hover:text-[#8C5636] hover:underline underline-offset-4"
+            className="shrink-0 inline-flex items-center gap-1 py-2 -my-2 text-sm font-semibold text-[#8C5636] hover:text-[#6B4B36] hover:underline underline-offset-4"
           >
             Ver todos <ArrowRight className="w-4 h-4" />
           </Link>

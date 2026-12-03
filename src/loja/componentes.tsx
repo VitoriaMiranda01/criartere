@@ -32,7 +32,7 @@ export function ImagemProduto({
     return (
       <div
         className={cn(
-          'flex flex-col items-center justify-center gap-2 bg-[#F1E6DC] text-[#6B4B36]/70',
+          'flex flex-col items-center justify-center gap-2 bg-[#F1E6DC] text-[#6B4B36]',
           className,
         )}
         style={estilo}
@@ -40,7 +40,9 @@ export function ImagemProduto({
         aria-label={`Sem foto de ${produto.nome}`}
       >
         <ImageOff className="w-7 h-7" aria-hidden="true" />
-        <span className="text-[11px] uppercase tracking-widest">Sem foto</span>
+        <span className="text-[11px] uppercase tracking-widest" aria-hidden="true">
+          Sem foto
+        </span>
       </div>
     )
   }
@@ -193,7 +195,7 @@ export function BotaoWhatsApp({
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg border border-[#25D366]/50 bg-white text-[#128C4B] font-semibold',
+        'inline-flex items-center justify-center gap-2 rounded-lg border border-[#25D366]/50 bg-white text-[#0E7A40] font-semibold',
         'hover:bg-[#25D366]/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]',
         compacto ? 'h-9 text-xs px-3' : 'h-11 text-sm px-4',
         className,
@@ -249,10 +251,7 @@ export function PrecoProduto({
     <p className={cn('flex items-baseline flex-wrap gap-x-2', className)}>
       {produto.precoAPartirDe && (
         <span
-          className={cn(
-            'font-semibold text-[#6B4B36]',
-            tamanho === 'lg' ? 'text-sm' : 'text-xs',
-          )}
+          className={cn('font-semibold text-[#6B4B36]', tamanho === 'lg' ? 'text-sm' : 'text-xs')}
         >
           a partir de
         </span>

@@ -97,7 +97,7 @@ export function AvaliacoesProduto({
                 <button
                   type="button"
                   onClick={recarregar}
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#A5683F] hover:underline underline-offset-4"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#8C5636] hover:underline underline-offset-4"
                 >
                   <RefreshCw className="w-4 h-4" /> Tentar de novo
                 </button>
@@ -207,7 +207,7 @@ function SituacaoCliente({ produtoId }: { produtoId: string }) {
         <Link
           to="/entrar"
           state={{ voltarPara: location.pathname }}
-          className="font-semibold text-[#A5683F] hover:underline underline-offset-4"
+          className="font-semibold text-[#8C5636] hover:underline underline-offset-4"
         >
           Entre na sua conta
         </Link>{' '}

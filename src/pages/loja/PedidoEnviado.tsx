@@ -25,7 +25,7 @@ export default function PedidoEnviado() {
         <div className="w-16 h-16 mx-auto rounded-full bg-[#E7F1E9] flex items-center justify-center mb-4">
           <CheckCircle2 className="w-9 h-9 text-[#4C8A5A]" aria-hidden="true" />
         </div>
-        <p className="text-[11px] uppercase tracking-[0.25em] text-[#A5683F] font-bold">
+        <p className="text-[11px] uppercase tracking-[0.25em] text-[#8C5636] font-bold">
           Pedido Nº {pedido.numero}
         </p>
         <h1 className="font-serif text-3xl font-semibold mt-1">Pedido recebido!</h1>

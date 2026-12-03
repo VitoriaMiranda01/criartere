@@ -323,6 +323,7 @@ function LojaEstrutura() {
             ) : (
               <Link
                 to="/entrar"
+                aria-label="Entrar na sua conta"
                 className="ml-1 inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 rounded-full bg-[#A5683F] hover:bg-[#8C5636] text-white text-sm font-semibold"
               >
                 <User className="w-4 h-4" />
@@ -476,7 +477,7 @@ function LojaEstrutura() {
               href={`https://wa.me/5521979371559?text=${encodeURIComponent('Olá! Tenho interesse em construir meu site.')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-[#A5683F] transition-colors hover:text-[#0C1014]"
+              className="font-bold text-[#8C5636] transition-colors hover:text-[#0C1014]"
             >
               Vitória Miranda
             </a>
@@ -555,7 +556,7 @@ function MenuCatalogo({
               to={info.caminho}
               state={{ rolarParaProdutos: true }}
               onClick={() => setAberto(false)}
-              className={cn(itemLista, 'font-semibold text-[#A5683F]')}
+              className={cn(itemLista, 'font-semibold text-[#8C5636]')}
             >
               Ver todo o {info.menu}
             </Link>

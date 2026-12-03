@@ -78,7 +78,7 @@ export function Depoimentos({ produtos }: { produtos: ProdutoVitrine[] }) {
                   <p className="text-sm font-semibold text-[#0C1014]">{a.autorNome}</p>
                   <Link
                     to={caminhoProduto(produto)}
-                    className="block text-xs text-[#A5683F] hover:underline underline-offset-4 truncate"
+                    className="block text-xs text-[#8C5636] hover:underline underline-offset-4 truncate"
                   >
                     {produto.nome}
                   </Link>

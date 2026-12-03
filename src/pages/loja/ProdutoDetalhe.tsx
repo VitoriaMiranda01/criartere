@@ -116,7 +116,7 @@ export default function ProdutoDetalhe() {
       <Link
         to={voltarPara}
         onClick={voltar}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B4B36] hover:text-[#0C1014]"
+        className="inline-flex items-center gap-1.5 py-2 -my-2 text-sm font-semibold text-[#6B4B36] hover:text-[#0C1014]"
       >
         <ArrowLeft className="w-4 h-4" /> Voltar
       </Link>

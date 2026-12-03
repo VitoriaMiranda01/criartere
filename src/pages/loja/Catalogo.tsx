@@ -224,7 +224,7 @@ export default function Catalogo({
         // Tela própria da categoria: caminho e título no topo
         <div>
           <nav aria-label="Você está em" className="mb-1.5">
-            <ol className="flex flex-wrap items-center gap-1 text-xs font-semibold text-[#A5683F]">
+            <ol className="flex flex-wrap items-center gap-1 text-xs font-semibold text-[#8C5636]">
               <li>
                 <Link to="/" className="hover:underline underline-offset-4">
                   Início
@@ -273,7 +273,7 @@ export default function Catalogo({
             aria-hidden="true"
           />
           <div className="relative max-w-xl">
-            <p className="text-[11px] uppercase tracking-[0.25em] text-[#A5683F] font-bold mb-3">
+            <p className="text-[11px] uppercase tracking-[0.25em] text-[#8C5636] font-bold mb-3">
               Catálogo Criartere
             </p>
             <h1 className="font-serif text-3xl sm:text-5xl font-semibold leading-[1.1] text-[#0C1014]">

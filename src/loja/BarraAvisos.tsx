@@ -69,7 +69,7 @@ export function BarraAvisos({
           <button
             type="button"
             onClick={() => setFechada(true)}
-            className="p-1 rounded opacity-70 hover:opacity-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#DFC3AE]"
+            className="p-2 -m-1 rounded opacity-70 hover:opacity-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#DFC3AE]"
             aria-label="Fechar avisos"
           >
             <X className="w-3.5 h-3.5" />

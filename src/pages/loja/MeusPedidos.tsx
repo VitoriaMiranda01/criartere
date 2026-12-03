@@ -138,7 +138,7 @@ export default function MeusPedidos() {
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#128C4B] hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0E7A40] hover:underline underline-offset-4"
                   >
                     <FaWhatsapp className="w-4 h-4" aria-hidden="true" /> Falar sobre este pedido
                   </a>
