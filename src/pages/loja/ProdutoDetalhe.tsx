@@ -4,6 +4,7 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, PackageX, ShoppingBag } fr
 import { useSeo } from '@/lib/seo'
 import { caminhoProduto, descricaoProduto, idDoCaminho, jsonLdProduto } from '@/loja/seo-dados'
 import { useLoja } from '@/loja/LojaContext'
+import { FaixaComSetas } from '@/loja/FaixaComSetas'
 import {
   BadgeDisponibilidade,
   BotaoFavorito,
@@ -167,11 +168,25 @@ export default function ProdutoDetalhe() {
           <h2 id="relacionados" className="font-serif text-2xl font-semibold">
             Você também pode gostar
           </h2>
-          <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {/* Celular e tablet: carrossel (igual às seções da página inicial).
+              Computador: os 4 cabem lado a lado. */}
+          <FaixaComSetas
+            quantidade={relacionados.length}
+            rotuloVoltar="Produtos anteriores"
+            rotuloAvancar="Mais produtos"
+            alturaSetas="top-[38%]"
+          >
             {relacionados.map((p) => (
-              <CardProduto key={p.id} produto={p} />
+              <div
+                key={p.id}
+                className="shrink-0 snap-start w-[72%] min-[440px]:w-[46%] sm:w-[260px] lg:w-[calc((100%-3.75rem)/4)] flex"
+              >
+                <div className="w-full flex flex-col [&>article]:flex-1">
+                  <CardProduto produto={p} />
+                </div>
+              </div>
             ))}
-          </div>
+          </FaixaComSetas>
         </section>
       )}
     </div>
