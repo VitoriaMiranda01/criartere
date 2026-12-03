@@ -121,7 +121,7 @@ export default function ProdutoDetalhe() {
         <ArrowLeft className="w-4 h-4" /> Voltar
       </Link>
 
-      <article className="grid md:grid-cols-2 gap-6 md:gap-10 items-start">
+      <article className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-start [&>*]:min-w-0">
         <GaleriaProduto key={produto.id} produto={produto} />
 
         <div className="space-y-5">
