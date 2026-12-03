@@ -30,6 +30,14 @@ import {
 import { mapaDeLinhas, MapaLinhas } from './seo-dados'
 import type { SecaoInicio } from '@/types/criartere'
 
+/** O que o visitante queria fazer antes de ser levado ao login */
+interface AcaoPendente {
+  tipo: 'carrinho' | 'favorito'
+  produtoId: string
+  quantidade?: number
+}
+const CHAVE_PENDENTE = 'criartere-acao-pendente'
+
 export interface UsuarioLoja {
   id: string
   nome: string
@@ -237,10 +245,46 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
     [navigate, location.pathname, location.search],
   )
 
+  // ---------- Ação pendente ----------
+  // Visitante que tocou em "Adicionar" ou no coração vai para o login; ao voltar logado,
+  // a ação é concluída sozinha (sem precisar procurar o produto de novo). Fica no
+  // sessionStorage para sobreviver ao vaivém do login com Google.
+  const guardarPendente = (acao: AcaoPendente) => {
+    try {
+      sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify({ ...acao, em: Date.now() }))
+    } catch {
+      // sem armazenamento: a pessoa só precisa tocar de novo depois de entrar
+    }
+  }
+  useEffect(() => {
+    if (!usuario || produtos.length === 0) return
+    let acao: (AcaoPendente & { em: number }) | null = null
+    try {
+      acao = JSON.parse(sessionStorage.getItem(CHAVE_PENDENTE) || 'null')
+      sessionStorage.removeItem(CHAVE_PENDENTE)
+    } catch {
+      return
+    }
+    if (!acao || Date.now() - acao.em > 30 * 60_000) return
+    const produto = produtos.find((p) => p.id === acao.produtoId)
+    if (!produto) return
+    if (acao.tipo === 'carrinho') {
+      adicionarCarrinhoRef.current?.(produto, acao.quantidade ?? 1)
+    } else {
+      setFavoritos((atual) => new Set(atual).add(produto.id))
+      adicionarFavorito(produto.id)
+        .then(() => toast.success('Adicionado aos favoritos'))
+        .catch(() => undefined)
+    }
+  }, [usuario, produtos])
+
   // ---------- Ações ----------
   const alternarFavorito = useCallback(
     async (produto: ProdutoVitrine) => {
-      if (exigirLogin('Entre na sua conta para salvar favoritos.')) return
+      if (exigirLogin('Entre na sua conta para salvar favoritos.')) {
+        guardarPendente({ tipo: 'favorito', produtoId: produto.id })
+        return
+      }
       const era = favoritos.has(produto.id)
       setFavoritos((atual) => {
         const novo = new Set(atual)
@@ -267,7 +311,10 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
 
   const adicionarCarrinho = useCallback(
     async (produto: ProdutoVitrine, quantidade: number) => {
-      if (exigirLogin('Entre na sua conta para usar o carrinho.')) return false
+      if (exigirLogin('Entre na sua conta para usar o carrinho.')) {
+        guardarPendente({ tipo: 'carrinho', produtoId: produto.id, quantidade })
+        return false
+      }
       try {
         await adicionarAoCarrinho(produto.id, quantidade)
         setCarrinho(await listarCarrinho())
@@ -282,6 +329,8 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
     },
     [exigirLogin, navigate],
   )
+  const adicionarCarrinhoRef = useRef(adicionarCarrinho)
+  adicionarCarrinhoRef.current = adicionarCarrinho
 
   const alterarQuantidade = useCallback(async (itemId: string, quantidade: number) => {
     const q = Math.max(1, Math.min(999, Math.round(quantidade) || 1))

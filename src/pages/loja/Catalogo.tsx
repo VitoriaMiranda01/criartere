@@ -29,6 +29,8 @@ import { SecoesInicio } from '@/loja/SecoesInicio'
 import { produtoCombina } from '@/loja/BuscaLoja'
 import { Depoimentos } from '@/loja/Depoimentos'
 import { CarrosselCategorias } from '@/loja/CarrosselCategorias'
+import { FaWhatsapp } from 'react-icons/fa'
+import { numeroWhatsApp } from '@/loja/api'
 
 const OPCOES_ORDEM = [
   { valor: 'nome', rotulo: 'Ordem alfabética' },
@@ -460,7 +462,9 @@ export default function Catalogo({
                       ? 'Nosso catálogo está sendo preparado com carinho. Volte em breve!'
                       : categoria && !busca.trim()
                         ? 'Estamos preparando novidades para esta categoria. Veja as outras enquanto isso!'
-                        : 'Tente buscar por outro nome ou escolha outra categoria.'
+                        : busca.trim()
+                          ? 'Tente outro nome. Também fazemos peças personalizadas: é só pedir pelo WhatsApp.'
+                          : 'Tente buscar por outro nome ou escolha outra categoria.'
                 }
                 acao={
                   categoriaFixa && produtos.length === 0 ? (
@@ -471,16 +475,36 @@ export default function Catalogo({
                       Ver a loja
                     </Link>
                   ) : produtos.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBusca('')
-                        if (!categoriaFixa) setCategoria('')
-                      }}
-                      className="h-10 px-5 rounded-lg border border-[#DFC3AE] bg-white text-sm font-semibold text-[#6B4B36] hover:text-[#0C1014]"
-                    >
-                      {categoria && !busca.trim() ? 'Ver todos os produtos' : 'Limpar filtros'}
-                    </button>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBusca('')
+                          if (!categoriaFixa) setCategoria('')
+                        }}
+                        className="h-10 px-5 rounded-lg border border-[#DFC3AE] bg-white text-sm font-semibold text-[#6B4B36] hover:text-[#0C1014]"
+                      >
+                        {!busca.trim()
+                          ? 'Ver todos os produtos'
+                          : categoria && !categoriaFixa
+                            ? 'Limpar busca e filtro'
+                            : 'Limpar busca'}
+                      </button>
+                      {/* Tudo é feito sob encomenda: quem não achou pode pedir pelo WhatsApp */}
+                      {busca.trim() && numeroWhatsApp(contato?.whatsapp ?? '') && (
+                        <a
+                          href={`https://wa.me/${numeroWhatsApp(contato?.whatsapp ?? '')}?text=${encodeURIComponent(
+                            `Olá! Procurei por "${busca.trim()}" na loja e não encontrei. Vocês fazem?`,
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#25D366] hover:bg-[#1FB457] text-sm font-semibold text-[#0C1014]"
+                        >
+                          <FaWhatsapp className="w-4 h-4" aria-hidden="true" />
+                          Pedir pelo WhatsApp
+                        </a>
+                      )}
+                    </div>
                   ) : undefined
                 }
               />
