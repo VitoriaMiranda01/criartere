@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { ClipboardList, Heart, KeyRound, LogOut, ShoppingBag, UserRound } from 'lucide-react'
+import {
+  ClipboardList,
+  Heart,
+  KeyRound,
+  LogOut,
+  ShoppingBag,
+  Trash2,
+  UserRound,
+} from 'lucide-react'
 import { FcGoogle } from 'react-icons/fc'
 import { useSeo } from '@/lib/seo'
 import { CampoSenha } from '@/components/common/CampoSenha'
@@ -10,7 +18,16 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useLoja } from '@/loja/LojaContext'
 import { CarregandoLoja } from '@/loja/componentes'
-import { salvarNomeConta, trocarSenha } from '@/loja/api'
+import { excluirMinhaConta, salvarNomeConta, trocarSenha } from '@/loja/api'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { PrecisaEntrar } from './PrecisaEntrar'
 
 const classeCampo =
@@ -131,6 +148,110 @@ export default function Conta() {
           <LogOut className="w-4 h-4" /> Sair da conta
         </button>
       </div>
+
+      {/* Contas da equipe (admin/desenvolvedor) não se excluem pela loja */}
+      {usuario.papel === 'cliente' && <ExcluirConta userId={usuario.id} />}
+    </div>
+  )
+}
+
+/** Excluir a própria conta (LGPD), com confirmação digitando EXCLUIR. */
+function ExcluirConta({ userId }: { userId: string }) {
+  const navigate = useNavigate()
+  const [aberto, setAberto] = useState(false)
+  const [confirmacao, setConfirmacao] = useState('')
+  const [excluindo, setExcluindo] = useState(false)
+  const [erro, setErro] = useState('')
+  const confirmado = confirmacao.trim().toUpperCase() === 'EXCLUIR'
+
+  const excluir = async () => {
+    if (!confirmado) return
+    setExcluindo(true)
+    setErro('')
+    try {
+      await excluirMinhaConta(userId)
+      setAberto(false)
+      toast.success('Sua conta foi excluída.')
+      navigate('/', { replace: true })
+    } catch (e) {
+      setErro((e as Error).message)
+    } finally {
+      setExcluindo(false)
+    }
+  }
+
+  return (
+    <div className="border-t border-[#DFC3AE]/50 pt-5 text-center">
+      <button
+        type="button"
+        onClick={() => {
+          setConfirmacao('')
+          setErro('')
+          setAberto(true)
+        }}
+        className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#A8432F] hover:text-[#7D2E1F]"
+      >
+        <Trash2 className="w-4 h-4" /> Excluir minha conta
+      </button>
+
+      <AlertDialog open={aberto} onOpenChange={(v) => !excluindo && setAberto(v)}>
+        <AlertDialogContent className="bg-white border-[#DFC3AE] max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-serif text-xl">Excluir sua conta?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm text-[#3a2c22] text-left">
+                <p>
+                  Vamos apagar seu acesso, seus dados de perfil, sua foto, seus favoritos, seu
+                  carrinho e suas avaliações. <strong>Não dá para desfazer.</strong>
+                </p>
+                <p className="text-[#6B4B36]">
+                  Os pedidos que você já fez continuam registrados na loja, como exige a lei, mas
+                  sem ligação com uma conta. Para pedir a remoção desses dados também, fale com a
+                  loja pelo WhatsApp.
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirmar-exclusao" className="text-sm text-[#3a2c22]">
+              Para confirmar, digite <strong>EXCLUIR</strong>
+            </Label>
+            <Input
+              id="confirmar-exclusao"
+              value={confirmacao}
+              onChange={(e) => setConfirmacao(e.target.value)}
+              autoComplete="off"
+              autoCapitalize="characters"
+              className="h-11 rounded-lg border-[#DFC3AE] focus-visible:ring-[#C48864]"
+            />
+          </div>
+          {erro && (
+            <p
+              role="alert"
+              className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium"
+            >
+              {erro}
+            </p>
+          )}
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel disabled={excluindo} className="border-[#DFC3AE]">
+              Cancelar
+            </AlertDialogCancel>
+            <button
+              type="button"
+              onClick={excluir}
+              disabled={!confirmado || excluindo}
+              className="h-10 px-4 rounded-md bg-[#A8432F] hover:bg-[#7D2E1F] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {excluindo ? (
+                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                'Excluir definitivamente'
+              )}
+            </button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
