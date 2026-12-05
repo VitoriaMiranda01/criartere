@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ArrowRight, ShieldCheck, Store, LogOut } from 'lucide-react'
+import { RecuperarSenha } from '@/components/common/RecuperarSenha'
 
 export default function Login() {
   const { state, dispatch } = useCriartere()
@@ -20,6 +21,7 @@ export default function Login() {
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
   const [carregando, setCarregando] = useState(false)
+  const [recuperando, setRecuperando] = useState(false)
 
   useTituloPagina(modo === 'entrar' ? 'Entrar' : 'Criar conta', { indexar: false })
 
@@ -141,120 +143,145 @@ export default function Login() {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
-            {modo === 'cadastrar' && (
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="nome"
-                  className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
+          {recuperando ? (
+            <RecuperarSenha
+              emailInicial={email}
+              voltarPara="/admin"
+              onVoltar={() => setRecuperando(false)}
+              classeCampo="h-11 rounded-lg border-[#DFC3AE] focus-visible:ring-[#C48864] bg-[#F7F3EA]/30 text-sm"
+              classeRotulo="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
+            />
+          ) : (
+            <>
+              <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+                {modo === 'cadastrar' && (
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="nome"
+                      className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
+                    >
+                      Nome
+                      <Opcional />
+                    </Label>
+                    <Input
+                      id="nome"
+                      autoComplete="name"
+                      placeholder="Como devemos te chamar"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      className="h-11 rounded-lg border-[#DFC3AE] focus-visible:ring-[#C48864] bg-[#F7F3EA]/30 text-sm"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="email"
+                    className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
+                  >
+                    E-mail
+                    <Obrigatorio />
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="seu@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-11 rounded-lg border-[#DFC3AE] focus-visible:ring-[#C48864] bg-[#F7F3EA]/30 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label
+                      htmlFor="senha"
+                      className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
+                    >
+                      Senha
+                      <Obrigatorio />
+                    </Label>
+                    {modo === 'entrar' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setErro('')
+                          setAviso('')
+                          setRecuperando(true)
+                        }}
+                        className="py-2 -my-2 text-xs font-semibold text-[#8C5636] hover:text-[#6B4B36] underline-offset-4 hover:underline"
+                      >
+                        Esqueci minha senha
+                      </button>
+                    )}
+                  </div>
+                  <CampoSenha
+                    id="senha"
+                    autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
+                    placeholder="••••••••"
+                    value={senha}
+                    onChange={(e) => setSenha(e.target.value)}
+                    className="h-11 rounded-lg border-[#DFC3AE] focus-visible:ring-[#C48864] bg-[#F7F3EA]/30 text-sm"
+                  />
+                </div>
+
+                {aviso && (
+                  <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-xs text-green-800 font-medium">
+                    {aviso}
+                  </div>
+                )}
+
+                {state.acessoNegado && !erro && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium"
+                  >
+                    Somente administradores podem acessar este site.
+                  </div>
+                )}
+
+                {erro && (
+                  <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                    {erro}
+                  </div>
+                )}
+
+                <Button
+                  type="submit"
+                  disabled={carregando}
+                  className="w-full h-11 bg-[#A5683F] hover:bg-[#8C5636] text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm text-sm"
                 >
-                  Nome
-                  <Opcional />
-                </Label>
-                <Input
-                  id="nome"
-                  autoComplete="name"
-                  placeholder="Como devemos te chamar"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  className="h-11 rounded-lg border-[#DFC3AE] focus-visible:ring-[#C48864] bg-[#F7F3EA]/30 text-sm"
-                />
-              </div>
-            )}
+                  {carregando ? (
+                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span>{modo === 'entrar' ? 'Entrar no Sistema' : 'Criar conta'}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </Button>
+              </form>
 
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="email"
-                className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
-              >
-                E-mail
-                <Obrigatorio />
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="seu@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="h-11 rounded-lg border-[#DFC3AE] focus-visible:ring-[#C48864] bg-[#F7F3EA]/30 text-sm"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label
-                  htmlFor="senha"
-                  className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
+              <div className="mt-4 pt-4 sm:mt-6 sm:pt-5 border-t border-[#DFC3AE]/50 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModo(modo === 'entrar' ? 'cadastrar' : 'entrar')
+                    setErro('')
+                    setAviso('')
+                  }}
+                  className="text-xs font-medium text-[#6B4B36] hover:text-[#0C1014] underline-offset-4 hover:underline"
                 >
-                  Senha
-                  <Obrigatorio />
-                </Label>
+                  {modo === 'entrar' ? 'Primeiro acesso? Criar conta' : 'Já tenho conta. Entrar'}
+                </button>
+                <p className="text-[11px] text-[#6B4B36]/90 mt-2 flex items-center justify-center gap-1">
+                  <ShieldCheck className="w-3 h-3 text-[#3F7A4E]" />
+                  <span>Área restrita a administradores da loja</span>
+                </p>
               </div>
-              <CampoSenha
-                id="senha"
-                autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
-                placeholder="••••••••"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                className="h-11 rounded-lg border-[#DFC3AE] focus-visible:ring-[#C48864] bg-[#F7F3EA]/30 text-sm"
-              />
-            </div>
-
-            {aviso && (
-              <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-xs text-green-800 font-medium">
-                {aviso}
-              </div>
-            )}
-
-            {state.acessoNegado && !erro && (
-              <div
-                role="alert"
-                className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium"
-              >
-                Somente administradores podem acessar este site.
-              </div>
-            )}
-
-            {erro && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-                {erro}
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              disabled={carregando}
-              className="w-full h-11 bg-[#A5683F] hover:bg-[#8C5636] text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2 shadow-sm text-sm"
-            >
-              {carregando ? (
-                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <span>{modo === 'entrar' ? 'Entrar no Sistema' : 'Criar conta'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-4 pt-4 sm:mt-6 sm:pt-5 border-t border-[#DFC3AE]/50 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setModo(modo === 'entrar' ? 'cadastrar' : 'entrar')
-                setErro('')
-                setAviso('')
-              }}
-              className="text-xs font-medium text-[#6B4B36] hover:text-[#0C1014] underline-offset-4 hover:underline"
-            >
-              {modo === 'entrar' ? 'Primeiro acesso? Criar conta' : 'Já tenho conta. Entrar'}
-            </button>
-            <p className="text-[11px] text-[#6B4B36]/90 mt-2 flex items-center justify-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-[#3F7A4E]" />
-              <span>Área restrita a administradores da loja</span>
-            </p>
-          </div>
+            </>
+          )}
         </div>
 
         {/* Rodapé discreto */}

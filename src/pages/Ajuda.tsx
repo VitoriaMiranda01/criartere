@@ -533,7 +533,7 @@ const FAQ: { pergunta: string; resposta: string }[] = [
   {
     pergunta: 'Esqueci minha senha. E agora?',
     resposta:
-      'Peça a outra administradora para entrar em contato com o suporte técnico, que redefine a senha pelo painel do sistema.',
+      'Na tela de login, toque em "Esqueci minha senha" e informe seu e-mail. Você recebe um link para criar uma senha nova (ele vale por 1 hora).',
   },
   {
     pergunta: 'O sistema funciona sem internet?',

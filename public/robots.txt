@@ -4,6 +4,7 @@ Allow: /
 Disallow: /favoritos
 Disallow: /carrinho
 Disallow: /entrar
+Disallow: /redefinir-senha
 Disallow: /conta
 Disallow: /finalizar
 Disallow: /pedido-enviado

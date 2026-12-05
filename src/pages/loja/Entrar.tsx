@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useLoja } from '@/loja/LojaContext'
 import { CarregandoLoja } from '@/loja/componentes'
+import { RecuperarSenha } from '@/components/common/RecuperarSenha'
 
 interface EstadoNavegacao {
   voltarPara?: string
@@ -44,6 +45,7 @@ export default function Entrar() {
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(false)
   const [carregandoGoogle, setCarregandoGoogle] = useState(false)
+  const [recuperando, setRecuperando] = useState(false)
 
   useSeo({
     titulo: modo === 'entrar' ? 'Entrar na loja' : 'Criar conta na loja',
@@ -149,133 +151,161 @@ export default function Entrar() {
 
       <div className="p-6 sm:px-8 sm:py-7">
         <h1 className="font-serif text-2xl sm:text-3xl font-semibold">
-          {modo === 'entrar' ? 'Entrar' : 'Criar conta'}
+          {recuperando ? 'Recuperar senha' : modo === 'entrar' ? 'Entrar' : 'Criar conta'}
         </h1>
-        <p className="text-sm text-[#6B4B36] mt-1 mb-4">
-          {navState.motivo === 'finalizar'
-            ? 'Para enviar seu pedido, entre ou crie sua conta. Seus produtos continuam no carrinho.'
-            : modo === 'entrar'
-              ? 'Bem-vinda(o) de volta! Acesse seus favoritos e seu carrinho.'
-              : 'É rápido e gratuito: salve favoritos e monte seu carrinho.'}
-        </p>
+        {recuperando ? (
+          <div className="mt-3">
+            <RecuperarSenha
+              emailInicial={email}
+              voltarPara={voltarPara}
+              onVoltar={() => setRecuperando(false)}
+              classeCampo={classeCampo}
+              classeRotulo={classeRotulo}
+            />
+          </div>
+        ) : (
+          <>
+            <p className="text-sm text-[#6B4B36] mt-1 mb-4">
+              {navState.motivo === 'finalizar'
+                ? 'Para enviar seu pedido, entre ou crie sua conta. Seus produtos continuam no carrinho.'
+                : modo === 'entrar'
+                  ? 'Bem-vinda(o) de volta! Acesse seus favoritos e seu carrinho.'
+                  : 'É rápido e gratuito: salve favoritos e monte seu carrinho.'}
+            </p>
 
-        <BotaoGoogle
-          modo={modo}
-          alternativo={
-            <button
-              type="button"
-              onClick={entrarComGoogle}
-              disabled={carregandoGoogle}
-              className="w-full h-11 rounded-lg border border-[#DFC3AE] bg-white hover:bg-[#F7F3EA] text-sm font-semibold text-[#0C1014] inline-flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60"
-            >
-              {carregandoGoogle ? (
-                <span className="inline-block w-4 h-4 border-2 border-[#C48864] border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <FcGoogle className="w-5 h-5" aria-hidden="true" />
-              )}
-              Continuar com Google
-            </button>
-          }
-          onErro={setErro}
-        />
+            <BotaoGoogle
+              modo={modo}
+              alternativo={
+                <button
+                  type="button"
+                  onClick={entrarComGoogle}
+                  disabled={carregandoGoogle}
+                  className="w-full h-11 rounded-lg border border-[#DFC3AE] bg-white hover:bg-[#F7F3EA] text-sm font-semibold text-[#0C1014] inline-flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60"
+                >
+                  {carregandoGoogle ? (
+                    <span className="inline-block w-4 h-4 border-2 border-[#C48864] border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <FcGoogle className="w-5 h-5" aria-hidden="true" />
+                  )}
+                  Continuar com Google
+                </button>
+              }
+              onErro={setErro}
+            />
 
-        <div className="flex items-center gap-3 my-3.5" aria-hidden="true">
-          <span className="h-px flex-1 bg-[#DFC3AE]/70" />
-          <span className="text-[11px] uppercase tracking-widest text-[#6B4B36]/80">
-            ou com e-mail
-          </span>
-          <span className="h-px flex-1 bg-[#DFC3AE]/70" />
-        </div>
+            <div className="flex items-center gap-3 my-3.5" aria-hidden="true">
+              <span className="h-px flex-1 bg-[#DFC3AE]/70" />
+              <span className="text-[11px] uppercase tracking-widest text-[#6B4B36]/80">
+                ou com e-mail
+              </span>
+              <span className="h-px flex-1 bg-[#DFC3AE]/70" />
+            </div>
 
-        <form onSubmit={enviar} className="space-y-3" noValidate>
-          <div className={modo === 'cadastrar' ? 'grid sm:grid-cols-2 gap-3' : ''}>
-            {modo === 'cadastrar' && (
+            <form onSubmit={enviar} className="space-y-3" noValidate>
+              <div className={modo === 'cadastrar' ? 'grid sm:grid-cols-2 gap-3' : ''}>
+                {modo === 'cadastrar' && (
+                  <div className="space-y-1">
+                    <Label htmlFor="loja-nome" className={classeRotulo}>
+                      Nome
+                      <Obrigatorio />
+                    </Label>
+                    <Input
+                      id="loja-nome"
+                      autoComplete="name"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      placeholder="Seu nome"
+                      className={classeCampo}
+                    />
+                  </div>
+                )}
+                <div className="space-y-1">
+                  <Label htmlFor="loja-email" className={classeRotulo}>
+                    E-mail
+                    <Obrigatorio />
+                  </Label>
+                  <Input
+                    id="loja-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="seu@email.com"
+                    className={classeCampo}
+                  />
+                </div>
+              </div>
               <div className="space-y-1">
-                <Label htmlFor="loja-nome" className={classeRotulo}>
-                  Nome
-                  <Obrigatorio />
-                </Label>
-                <Input
-                  id="loja-nome"
-                  autoComplete="name"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  placeholder="Seu nome"
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="loja-senha" className={classeRotulo}>
+                    Senha
+                    <Obrigatorio />
+                  </Label>
+                  {modo === 'entrar' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setErro('')
+                        setRecuperando(true)
+                      }}
+                      className="py-2 -my-2 text-xs font-semibold text-[#8C5636] hover:text-[#6B4B36] underline-offset-4 hover:underline"
+                    >
+                      Esqueci minha senha
+                    </button>
+                  )}
+                </div>
+                <CampoSenha
+                  id="loja-senha"
+                  autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
+                  placeholder={modo === 'cadastrar' ? 'Mínimo de 8 caracteres' : '••••••••'}
                   className={classeCampo}
                 />
               </div>
-            )}
-            <div className="space-y-1">
-              <Label htmlFor="loja-email" className={classeRotulo}>
-                E-mail
-                <Obrigatorio />
-              </Label>
-              <Input
-                id="loja-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="seu@email.com"
-                className={classeCampo}
-              />
+
+              {erro && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium"
+                >
+                  {erro}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={carregando}
+                className="w-full h-11 rounded-lg bg-[#A5683F] hover:bg-[#8C5636] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-70"
+              >
+                {carregando ? (
+                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    {modo === 'entrar' ? 'Entrar' : 'Criar minha conta'}
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="mt-4 pt-3.5 border-t border-[#DFC3AE]/50 flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setModo(modo === 'entrar' ? 'cadastrar' : 'entrar')
+                  setErro('')
+                }}
+                className="text-sm font-semibold text-[#8C5636] hover:text-[#6B4B36] underline-offset-4 hover:underline"
+              >
+                {modo === 'entrar' ? 'Ainda não tem conta? Criar conta' : 'Já tenho conta. Entrar'}
+              </button>
+              <Link to="/" className="text-xs text-[#6B4B36] hover:text-[#0C1014]">
+                Continuar navegando sem entrar
+              </Link>
             </div>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="loja-senha" className={classeRotulo}>
-              Senha
-              <Obrigatorio />
-            </Label>
-            <CampoSenha
-              id="loja-senha"
-              autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              placeholder={modo === 'cadastrar' ? 'Mínimo de 8 caracteres' : '••••••••'}
-              className={classeCampo}
-            />
-          </div>
-
-          {erro && (
-            <div
-              role="alert"
-              className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium"
-            >
-              {erro}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={carregando}
-            className="w-full h-11 rounded-lg bg-[#A5683F] hover:bg-[#8C5636] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-70"
-          >
-            {carregando ? (
-              <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                {modo === 'entrar' ? 'Entrar' : 'Criar minha conta'}
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="mt-4 pt-3.5 border-t border-[#DFC3AE]/50 flex flex-col items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setModo(modo === 'entrar' ? 'cadastrar' : 'entrar')
-              setErro('')
-            }}
-            className="text-sm font-semibold text-[#8C5636] hover:text-[#6B4B36] underline-offset-4 hover:underline"
-          >
-            {modo === 'entrar' ? 'Ainda não tem conta? Criar conta' : 'Já tenho conta. Entrar'}
-          </button>
-          <Link to="/" className="text-xs text-[#6B4B36] hover:text-[#0C1014]">
-            Continuar navegando sem entrar
-          </Link>
-        </div>
+          </>
+        )}
       </div>
     </div>
   )
