@@ -226,41 +226,32 @@ export async function removerItemCarrinho(itemId: string) {
 
 export async function buscarPapel(
   userId: string,
-): Promise<{ nome: string | null; papel: string; avatarUrl: string | null } | null> {
+): Promise<{ nome: string | null; papel: string } | null> {
   const { data, error } = await supabase
     .from('perfis')
-    .select('nome, papel, avatar_url')
+    .select('nome, papel')
     .eq('user_id', userId)
     .maybeSingle()
   if (error) throw new Error(error.message)
-  return data ? { nome: data.nome, papel: data.papel, avatarUrl: data.avatar_url } : null
+  return data ? { nome: data.nome, papel: data.papel } : null
 }
 
 // ---------- Minha conta ----------
 /** Atualiza o nome do próprio cliente (mantém a foto de perfil, se houver). */
-export async function salvarNomeConta(nome: string, avatarUrl: string | null) {
-  check(await supabase.rpc('atualizar_meu_perfil', { p_nome: nome, p_avatar_url: avatarUrl ?? '' }))
+export async function salvarNomeConta(nome: string) {
+  check(await supabase.rpc('atualizar_meu_perfil', { p_nome: nome }))
   // Mantém o nome também nos dados da conta de acesso
   await supabase.auth.updateUser({ data: { nome } }).catch(() => undefined)
 }
 
-/** Exclui a própria conta (LGPD): apaga a foto, a conta de acesso, perfil, favoritos,
- *  carrinho e avaliações. Os pedidos ficam registrados para a loja, sem ligação com a conta. */
-export async function excluirMinhaConta(userId: string) {
-  // Lista a foto antes (depois da exclusão a listagem pode não responder)
-  const { data: fotos } = await supabase.storage.from('avatares').list(userId, { limit: 100 })
+/** Exclui a própria conta (LGPD): apaga a conta de acesso, perfil, favoritos, carrinho e
+ *  avaliações. Os pedidos ficam registrados para a loja, sem ligação com a conta. */
+export async function excluirMinhaConta() {
   const { error } = await supabase.rpc('excluir_minha_conta')
   if (error) {
     if (/could not find|does not exist|schema cache/i.test(error.message))
       throw new Error('A exclusão de conta ainda não está ativa. Fale com a loja pelo WhatsApp.')
     throw new Error(error.message)
-  }
-  // Conta excluída: apaga a foto de perfil com a sessão que ainda vale neste aparelho
-  if (fotos?.length) {
-    await supabase.storage
-      .from('avatares')
-      .remove(fotos.map((f) => `${userId}/${f.name}`))
-      .catch(() => undefined)
   }
   // A conta já não existe no servidor: limpa só a sessão deste aparelho
   await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)

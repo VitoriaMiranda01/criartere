@@ -74,7 +74,6 @@ export interface UsuarioLoja {
   nome: string
   email: string
   papel: string // 'cliente' | 'admin' | 'desenvolvedor'
-  avatarUrl: string | null
   provedores: string[] // formas de entrar: 'email' (senha) e/ou 'google'
 }
 
@@ -216,7 +215,7 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
         setSessaoVerificada(true)
         return
       }
-      let perfil: { nome: string | null; papel: string; avatarUrl: string | null } | null = null
+      let perfil: { nome: string | null; papel: string } | null = null
       try {
         perfil = await buscarPapel(id)
       } catch {
@@ -227,12 +226,11 @@ export function LojaProvider({ children }: { children: React.ReactNode }) {
         email,
         nome: perfil?.nome || nomeMeta || email.split('@')[0],
         papel: perfil?.papel ?? 'cliente',
-        avatarUrl: perfil?.avatarUrl ?? null,
         provedores,
       }
       // Primeira entrada pelo Google: guarda no perfil o nome vindo da conta Google
       if (perfil && !perfil.nome && nomeMeta) {
-        salvarNomeConta(nomeMeta.slice(0, 80), perfil.avatarUrl).catch(() => undefined)
+        salvarNomeConta(nomeMeta.slice(0, 80)).catch(() => undefined)
       }
       usuarioRef.current = u
       setUsuario(u)

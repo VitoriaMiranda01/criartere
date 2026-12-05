@@ -1,17 +1,11 @@
 /* Prepara imagens no próprio aparelho antes do envio: recorta/reduz e converte para
    WebP (ou JPEG). Assim o envio é rápido e leve, mesmo com fotos grandes do celular. */
 
-const TAMANHO = 256
 const MAX_ORIGINAL = 15 * 1024 * 1024 // 15 MB
 
 export interface ImagemPreparada {
   blob: Blob
   extensao: string
-}
-
-/** Foto de perfil: quadrada, 256×256. */
-export function prepararFotoPerfil(arquivo: File): Promise<ImagemPreparada> {
-  return prepararImagem(arquivo, { lado: TAMANHO, quadrada: true })
 }
 
 /** Foto do card de categoria: mantém a proporção, lado maior com até 1000 px

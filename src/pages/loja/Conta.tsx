@@ -61,12 +61,8 @@ export default function Conta() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <header className="flex items-center gap-4">
-        <div className="w-14 h-14 rounded-full bg-[#A5683F] text-white font-serif text-2xl font-semibold flex items-center justify-center shrink-0 overflow-hidden">
-          {usuario.avatarUrl ? (
-            <img src={usuario.avatarUrl} alt="" className="w-full h-full object-cover" />
-          ) : (
-            usuario.nome.charAt(0).toUpperCase()
-          )}
+        <div className="w-14 h-14 rounded-full bg-[#A5683F] text-white font-serif text-2xl font-semibold flex items-center justify-center shrink-0 ">
+          {usuario.nome.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold truncate">Minha conta</h1>
@@ -120,7 +116,6 @@ export default function Conta() {
       <DadosPessoais
         nomeAtual={usuario.nome}
         email={usuario.email}
-        avatarUrl={usuario.avatarUrl}
         onSalvo={(nome) => atualizarUsuario({ nome })}
       />
       {usuario.provedores.includes('email') ? (
@@ -150,13 +145,13 @@ export default function Conta() {
       </div>
 
       {/* Contas da equipe (admin/desenvolvedor) não se excluem pela loja */}
-      {usuario.papel === 'cliente' && <ExcluirConta userId={usuario.id} />}
+      {usuario.papel === 'cliente' && <ExcluirConta />}
     </div>
   )
 }
 
 /** Excluir a própria conta (LGPD), com confirmação digitando EXCLUIR. */
-function ExcluirConta({ userId }: { userId: string }) {
+function ExcluirConta() {
   const navigate = useNavigate()
   const [aberto, setAberto] = useState(false)
   const [confirmacao, setConfirmacao] = useState('')
@@ -169,7 +164,7 @@ function ExcluirConta({ userId }: { userId: string }) {
     setExcluindo(true)
     setErro('')
     try {
-      await excluirMinhaConta(userId)
+      await excluirMinhaConta()
       setAberto(false)
       toast.success('Sua conta foi excluída.')
       navigate('/', { replace: true })
@@ -201,8 +196,8 @@ function ExcluirConta({ userId }: { userId: string }) {
             <AlertDialogDescription asChild>
               <div className="space-y-2 text-sm text-[#3a2c22] text-left">
                 <p>
-                  Vamos apagar seu acesso, seus dados de perfil, sua foto, seus favoritos, seu
-                  carrinho e suas avaliações. <strong>Não dá para desfazer.</strong>
+                  Vamos apagar seu acesso, seus dados de perfil, seus favoritos, seu carrinho e
+                  suas avaliações. <strong>Não dá para desfazer.</strong>
                 </p>
                 <p className="text-[#6B4B36]">
                   Os pedidos que você já fez continuam registrados na loja, como exige a lei, mas
@@ -284,12 +279,10 @@ function Cartao({
 function DadosPessoais({
   nomeAtual,
   email,
-  avatarUrl,
   onSalvo,
 }: {
   nomeAtual: string
   email: string
-  avatarUrl: string | null
   onSalvo: (nome: string) => void
 }) {
   const [nome, setNome] = useState(nomeAtual)
@@ -307,7 +300,7 @@ function DadosPessoais({
     if (limpo.length > 80) return setErro('O nome pode ter no máximo 80 caracteres.')
     setSalvando(true)
     try {
-      await salvarNomeConta(limpo, avatarUrl)
+      await salvarNomeConta(limpo)
       onSalvo(limpo)
       toast.success('Seus dados foram atualizados.')
     } catch {

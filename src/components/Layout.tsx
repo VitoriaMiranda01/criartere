@@ -405,7 +405,6 @@ export default function Layout() {
               >
                 <Avatar
                   nome={state.usuarioAtual.nome}
-                  src={state.usuarioAtual.avatarUrl}
                   className="w-8 h-8"
                 />
                 {!menuRecolhido && (
@@ -465,7 +464,6 @@ export default function Layout() {
           >
             <Avatar
               nome={state.usuarioAtual.nome}
-              src={state.usuarioAtual.avatarUrl}
               className="w-7 h-7"
             />
           </button>
@@ -578,7 +576,6 @@ export default function Layout() {
                 >
                   <Avatar
                     nome={state.usuarioAtual.nome}
-                    src={state.usuarioAtual.avatarUrl}
                     className="w-8 h-8"
                   />
                   <div className="min-w-0">
@@ -760,7 +757,7 @@ function TelaCarregando({ mensagem }: { mensagem: string }) {
   )
 }
 
-function Avatar({ nome, src, className }: { nome: string; src?: string; className: string }) {
+function Avatar({ nome, className }: { nome: string; className: string }) {
   const iniciais =
     nome
       .split(/\s+/)
@@ -768,15 +765,6 @@ function Avatar({ nome, src, className }: { nome: string; src?: string; classNam
       .slice(0, 2)
       .map((p) => p[0]?.toUpperCase())
       .join('') || '?'
-  if (src) {
-    return (
-      <img
-        src={src}
-        alt={`Foto de ${nome}`}
-        className={`${className} rounded-full border border-[#DFC3AE] object-cover shrink-0`}
-      />
-    )
-  }
   return (
     <span
       className={`${className} rounded-full border border-[#DFC3AE] bg-[#F7F3EA] text-[#6B4B36] text-[11px] font-semibold flex items-center justify-center shrink-0`}

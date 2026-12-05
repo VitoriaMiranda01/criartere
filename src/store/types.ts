@@ -28,7 +28,6 @@ export interface CriartereState {
     nome: string
     email: string
     papel: string
-    avatarUrl?: string
   }
   clientes: Cliente[]
   produtos: Produto[]

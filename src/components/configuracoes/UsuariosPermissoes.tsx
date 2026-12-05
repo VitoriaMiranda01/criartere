@@ -69,13 +69,11 @@ export function UsuariosPermissoes() {
             email: state.usuarioAtual.email,
             nome: state.usuarioAtual.nome,
             papel: 'desenvolvedor',
-            avatarUrl: state.usuarioAtual.avatarUrl ?? null,
             criadoEm: new Date().toISOString(),
           },
           ...USUARIOS_DEMO.map((u, i) => ({
             ...u,
             userId: `demo-${i}`,
-            avatarUrl: null,
             criadoEm: new Date().toISOString(),
           })),
         ])
@@ -191,17 +189,9 @@ export function UsuariosPermissoes() {
                   className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-white"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    {u.avatarUrl ? (
-                      <img
-                        src={u.avatarUrl}
-                        alt=""
-                        className="w-9 h-9 rounded-full object-cover border border-[#DFC3AE] shrink-0"
-                      />
-                    ) : (
-                      <span className="w-9 h-9 rounded-full bg-[#F7F3EA] border border-[#DFC3AE] text-[#6B4B36] text-xs font-semibold flex items-center justify-center shrink-0">
+                    <span className="w-9 h-9 rounded-full bg-[#F7F3EA] border border-[#DFC3AE] text-[#6B4B36] text-xs font-semibold flex items-center justify-center shrink-0">
                         {(u.nome || u.email)[0]?.toUpperCase()}
                       </span>
-                    )}
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#0C1014] truncate">
                         {u.nome || u.email.split('@')[0]}

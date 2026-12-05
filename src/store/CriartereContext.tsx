@@ -676,7 +676,6 @@ export function CriartereProvider({ children }: { children: React.ReactNode }) {
               nome: perfil.nome || nomeMeta || email.split('@')[0],
               email,
               papel: 'Desenvolvedor(a)',
-              avatarUrl: perfil.avatarUrl ?? undefined,
             },
             ...dadosDemo(),
           })
@@ -705,7 +704,6 @@ export function CriartereProvider({ children }: { children: React.ReactNode }) {
             nome: perfil.nome || nomeMeta || email.split('@')[0],
             email,
             papel: 'Administrador(a)',
-            avatarUrl: perfil.avatarUrl ?? undefined,
           },
         })
         await recarregarFatias(TODAS_FATIAS)
