@@ -44,6 +44,14 @@ export const LINHAS_CATALOGO: Record<
 }
 
 /** Página "Sobre nós" (o texto vem do painel; estes são os valores padrão). */
+export const PAGINA_DUVIDAS = {
+  menu: 'Dúvidas frequentes',
+  caminho: '/duvidas',
+  titulo: 'Dúvidas frequentes',
+  descricao:
+    'Prazos, personalização, formas de pagamento, entrega para todo o Brasil e trocas: tire suas dúvidas sobre os pedidos da Criartere.',
+}
+
 export const PAGINA_SOBRE = {
   menu: 'Sobre nós',
   caminho: '/sobre',

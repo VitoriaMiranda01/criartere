@@ -212,6 +212,9 @@ export function dadosDemo(): Partial<CriartereState> {
       whatsapp: '(11) 90000-0000',
       instagram: '@exemplo',
       tiktok: '@exemplo',
+      responsavel: 'Maria Exemplo da Silva',
+      documento: '000.000.000-00',
+      endereco: 'Rua Exemplo, 123 - Centro, Cidade - UF, 00000-000',
     },
   }
 }

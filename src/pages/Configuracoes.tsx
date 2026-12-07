@@ -37,6 +37,8 @@ export default function Configuracoes() {
   const [enderecoLoja, setEnderecoLoja] = useState(state.config.endereco)
   const [instagramLoja, setInstagramLoja] = useState(state.config.instagram)
   const [tiktokLoja, setTiktokLoja] = useState(state.config.tiktok ?? '')
+  const [responsavelLoja, setResponsavelLoja] = useState(state.config.responsavel ?? '')
+  const [documentoLoja, setDocumentoLoja] = useState(state.config.documento ?? '')
   const [chavePix, setChavePix] = useState(state.config.chavePix)
 
   // Preferências
@@ -76,6 +78,8 @@ export default function Configuracoes() {
         endereco: enderecoLoja,
         instagram: instagramLoja.trim(),
         tiktok: tiktokLoja.trim(),
+        responsavel: responsavelLoja.trim(),
+        documento: documentoLoja.trim(),
         chavePix: chavePix.trim(),
         incluirAguardandoNoFaturamento: incluirAguardando,
         periodoPadraoDashboard: periodoPadrao,
@@ -228,12 +232,64 @@ export default function Configuracoes() {
                   className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
                 >
                   Endereço da Loja
+                  <DicaAjuda>
+                    <p>
+                      Completo, com bairro, cidade, estado e CEP. Aparece no rodapé da loja, como
+                      exige a lei do comércio eletrônico.
+                    </p>
+                  </DicaAjuda>
                   <Opcional />
                 </Label>
                 <Input
                   id="configuracoe-campo-5"
                   value={enderecoLoja}
                   onChange={(e) => setEnderecoLoja(e.target.value)}
+                  placeholder="Rua, número - Bairro, Cidade - UF, CEP"
+                  className="h-10 text-xs border-[#DFC3AE]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="configuracoes-responsavel"
+                  className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
+                >
+                  Nome completo ou razão social
+                  <DicaAjuda>
+                    <p>
+                      Identificação de quem vende, mostrada no rodapé da loja (lei do comércio
+                      eletrônico). Com CNPJ, use a razão social.
+                    </p>
+                  </DicaAjuda>
+                  <Opcional />
+                </Label>
+                <Input
+                  id="configuracoes-responsavel"
+                  value={responsavelLoja}
+                  onChange={(e) => setResponsavelLoja(e.target.value)}
+                  maxLength={120}
+                  className="h-10 text-xs border-[#DFC3AE]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="configuracoes-documento"
+                  className="text-xs font-semibold text-[#6B4B36] uppercase tracking-wider"
+                >
+                  CPF ou CNPJ
+                  <DicaAjuda>
+                    <p>Mostrado no rodapé da loja, junto com o nome. Com CNPJ, use o CNPJ.</p>
+                  </DicaAjuda>
+                  <Opcional />
+                </Label>
+                <Input
+                  id="configuracoes-documento"
+                  value={documentoLoja}
+                  onChange={(e) => setDocumentoLoja(e.target.value)}
+                  maxLength={20}
+                  inputMode="numeric"
+                  placeholder="000.000.000-00 ou 00.000.000/0000-00"
                   className="h-10 text-xs border-[#DFC3AE]"
                 />
               </div>

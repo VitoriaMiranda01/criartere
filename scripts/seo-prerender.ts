@@ -34,12 +34,14 @@ import {
   mapaDeLinhas,
   MapaLinhas,
   PAGINA_SOBRE,
+  PAGINA_DUVIDAS,
   caminhoCategoria,
   descricaoCategoria,
   produtoTemCategoria,
   categoriasDoProduto,
   trilhaCategoria,
 } from '../src/loja/seo-dados'
+import { DUVIDAS, jsonLdDuvidas } from '../src/loja/duvidas'
 
 const esc = (t: string) =>
   (t || '')
@@ -407,6 +409,22 @@ ${sobre.fotos.map((f) => `<img src="${esc(f.url)}" alt="${esc(f.legenda)}" style
         console.warn(`[SEO] Página "Sobre nós" não pré-gerada. ${String(e)}`)
       }
 
+      // Página "Dúvidas frequentes" (conteúdo fixo, com dados estruturados FAQPage)
+      gravar(
+        PAGINA_DUVIDAS.caminho,
+        montarHtml(modelo, {
+          titulo: PAGINA_DUVIDAS.titulo,
+          descricao: PAGINA_DUVIDAS.descricao,
+          caminho: PAGINA_DUVIDAS.caminho,
+          tipo: 'website',
+          jsonLd: jsonLdDuvidas(),
+          conteudo: `<main class="conteudo-estatico">
+<h1>${esc(PAGINA_DUVIDAS.titulo)}</h1>
+${DUVIDAS.map((d) => `<h2>${esc(d.pergunta)}</h2>\n<p>${esc(d.resposta)}</p>`).join('\n')}
+</main>`,
+        }),
+      )
+
       fs.writeFileSync(
         path.join(pastaSaida, 'sitemap.xml'),
         sitemap([
@@ -414,6 +432,7 @@ ${sobre.fotos.map((f) => `<img src="${esc(f.url)}" alt="${esc(f.legenda)}" style
           ...(sobreGerada
             ? [{ caminho: PAGINA_SOBRE.caminho, prioridade: '0.6', frequencia: 'monthly' }]
             : []),
+          { caminho: PAGINA_DUVIDAS.caminho, prioridade: '0.5', frequencia: 'monthly' },
           ...Object.values(LINHAS_CATALOGO).map((l) => ({
             caminho: l.caminho,
             prioridade: '0.9',

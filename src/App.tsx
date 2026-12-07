@@ -38,6 +38,7 @@ const LojaCarrinho = lazy(() => import('./pages/loja/Carrinho'))
 const LojaEntrar = lazy(() => import('./pages/loja/Entrar'))
 const LojaNaoEncontrada = lazy(() => import('./pages/loja/NaoEncontrada'))
 const LojaRedefinirSenha = lazy(() => import('./pages/loja/RedefinirSenha'))
+const LojaDuvidas = lazy(() => import('./pages/loja/Duvidas'))
 const LojaConta = lazy(() => import('./pages/loja/Conta'))
 const LojaFinalizar = lazy(() => import('./pages/loja/Finalizar'))
 const LojaPedidoEnviado = lazy(() => import('./pages/loja/PedidoEnviado'))
@@ -91,6 +92,7 @@ const App = () => (
                 <Route path="categoria/:slug" element={<LojaCategoria />} />
                 <Route path="busca" element={<LojaCatalogo key="busca" modoBusca />} />
                 <Route path="sobre" element={<LojaSobre />} />
+                <Route path="duvidas" element={<LojaDuvidas />} />
                 <Route path="favoritos" element={<LojaFavoritos />} />
                 <Route path="carrinho" element={<LojaCarrinho />} />
                 <Route path="entrar" element={<LojaEntrar />} />

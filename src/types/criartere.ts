@@ -201,6 +201,10 @@ export interface LojaConfig {
   endereco: string
   instagram: string
   tiktok: string
+  /** Nome completo ou razão social (identificação no rodapé da loja) */
+  responsavel?: string
+  /** CPF ou CNPJ */
+  documento?: string
   incluirAguardandoNoFaturamento: boolean
   periodoPadraoDashboard: PeriodoFiltro
   barraAvisosAtiva: boolean // letreiro no topo da loja

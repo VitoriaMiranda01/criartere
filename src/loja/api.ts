@@ -31,6 +31,12 @@ export interface ContatoLoja {
   whatsapp: string
   instagram: string
   tiktok: string
+  email: string
+  endereco: string
+  /** Nome completo ou razão social */
+  responsavel: string
+  /** CPF ou CNPJ */
+  documento: string
 }
 
 export interface ItemCarrinho {
@@ -166,6 +172,10 @@ export async function buscarContatoLoja(): Promise<ContatoLoja | null> {
     whatsapp: String(r.whatsapp ?? ''),
     instagram: String(r.instagram ?? ''),
     tiktok: String(r.tiktok ?? ''),
+    email: String(r.email ?? ''),
+    endereco: String(r.endereco ?? ''),
+    responsavel: String(r.responsavel ?? ''),
+    documento: String(r.documento ?? ''),
   }
 }
 

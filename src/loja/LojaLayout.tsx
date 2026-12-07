@@ -1,5 +1,5 @@
 /* Estrutura das páginas da loja virtual: cabeçalho, conteúdo e rodapé */
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { FaWhatsapp, FaInstagram, FaTiktok } from 'react-icons/fa'
@@ -15,6 +15,7 @@ import {
   Box,
   PenTool,
   BookHeart,
+  CircleHelp,
   ClipboardList,
   ChevronDown,
 } from 'lucide-react'
@@ -37,6 +38,7 @@ import {
   LinhaCatalogo,
   linkInstagram,
   linkTiktok,
+  PAGINA_DUVIDAS,
   PAGINA_SOBRE,
 } from './seo-dados'
 import { BarraAvisos } from './BarraAvisos'
@@ -154,6 +156,21 @@ function LojaEstrutura() {
   useEffect(() => setMenuAberto(false), [caminho])
   const ehAdmin = usuario?.papel === 'admin' || usuario?.papel === 'desenvolvedor'
   const whatsapp = numeroWhatsApp(contato?.whatsapp ?? '')
+  const documento = contato?.documento.trim() ?? ''
+  const identificacao: ReactNode[] = [
+    [
+      contato?.responsavel.trim(),
+      documento && `${documento.replace(/\D/g, '').length > 11 ? 'CNPJ' : 'CPF'} ${documento}`,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    contato?.endereco.trim(),
+    contato?.email.trim() && (
+      <a href={`mailto:${contato.email.trim()}`} className="underline-offset-4 hover:underline">
+        {contato.email.trim()}
+      </a>
+    ),
+  ].filter(Boolean)
   // Redes sociais (links em Configurações; sem link, o ícone não aparece)
   const redes = [
     { nome: 'Instagram', url: linkInstagram(contato?.instagram), Icone: FaInstagram },
@@ -348,6 +365,7 @@ function LojaEstrutura() {
                 icon: PenTool,
               },
               { to: PAGINA_SOBRE.caminho, label: PAGINA_SOBRE.menu, icon: BookHeart },
+              { to: PAGINA_DUVIDAS.caminho, label: PAGINA_DUVIDAS.menu, icon: CircleHelp },
             ]
               .map((l) => (
                 <NavLink
@@ -444,6 +462,12 @@ function LojaEstrutura() {
             >
               <BookHeart className="w-4 h-4 text-[#A5683F]" aria-hidden="true" /> Sobre nós
             </Link>
+            <Link
+              to={PAGINA_DUVIDAS.caminho}
+              className="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-[#DFC3AE] bg-white text-sm text-[#0C1014] hover:border-[#C48864]"
+            >
+              <CircleHelp className="w-4 h-4 text-[#A5683F]" aria-hidden="true" /> Dúvidas
+            </Link>
             {whatsapp && (
               <a
                 href={`https://wa.me/${whatsapp}`}
@@ -469,6 +493,16 @@ function LojaEstrutura() {
             ))}
           </div>
         </div>
+        {/* Identificação de quem vende (lei do comércio eletrônico), vinda de Configurações */}
+        {identificacao.length > 0 && (
+          <address className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 pb-4 not-italic text-xs text-[#6B4B36] leading-relaxed">
+            {identificacao.map((linha, i) => (
+              <span key={i} className="block sm:inline sm:after:content-['·'] sm:after:mx-2 sm:last:after:content-none">
+                {linha}
+              </span>
+            ))}
+          </address>
+        )}
         <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 pb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B4B36]/90">
           <span>Criartere &copy; {new Date().getFullYear()}</span>
           <p>

@@ -11,6 +11,8 @@ export const CONFIG_PADRAO: LojaConfig = {
   endereco: '',
   instagram: '',
   tiktok: '',
+  responsavel: '',
+  documento: '',
   incluirAguardandoNoFaturamento: true,
   periodoPadraoDashboard: 'mes_atual',
   barraAvisosAtiva: false,
