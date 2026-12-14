@@ -43,6 +43,7 @@ import {
 } from './seo-dados'
 import { BarraAvisos } from './BarraAvisos'
 import { BuscaCabecalho } from './BuscaLoja'
+import { POLITICA_PRIVACIDADE, POLITICA_TROCAS } from '@/loja/politicas'
 
 /** Posição da rolagem de cada tela já visitada (pela chave do histórico) */
 const rolagemPorTela = new Map<string, number>()
@@ -497,14 +498,31 @@ function LojaEstrutura() {
         {identificacao.length > 0 && (
           <address className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 pb-4 not-italic text-xs text-[#6B4B36] leading-relaxed">
             {identificacao.map((linha, i) => (
-              <span key={i} className="block sm:inline sm:after:content-['·'] sm:after:mx-2 sm:last:after:content-none">
+              <span
+                key={i}
+                className="block sm:inline sm:after:content-['·'] sm:after:mx-2 sm:last:after:content-none"
+              >
                 {linha}
               </span>
             ))}
           </address>
         )}
         <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 pb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B4B36]/90">
-          <span>Criartere &copy; {new Date().getFullYear()}</span>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>Criartere &copy; {new Date().getFullYear()}</span>
+            <Link
+              to={POLITICA_TROCAS.caminho}
+              className="py-2 -my-2 underline-offset-4 hover:underline"
+            >
+              {POLITICA_TROCAS.menu}
+            </Link>
+            <Link
+              to={POLITICA_PRIVACIDADE.caminho}
+              className="py-2 -my-2 underline-offset-4 hover:underline"
+            >
+              {POLITICA_PRIVACIDADE.menu}
+            </Link>
+          </span>
           <p>
             Feito com carinho por{' '}
             <a

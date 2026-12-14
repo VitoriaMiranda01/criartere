@@ -42,6 +42,7 @@ import {
   trilhaCategoria,
 } from '../src/loja/seo-dados'
 import { DUVIDAS, jsonLdDuvidas } from '../src/loja/duvidas'
+import { POLITICA_PRIVACIDADE, POLITICA_TROCAS, htmlPolitica } from '../src/loja/politicas'
 
 const esc = (t: string) =>
   (t || '')
@@ -425,6 +426,27 @@ ${DUVIDAS.map((d) => `<h2>${esc(d.pergunta)}</h2>\n<p>${esc(d.resposta)}</p>`).j
         }),
       )
 
+      // Políticas de trocas e de privacidade (conteúdo fixo)
+      for (const p of [POLITICA_TROCAS, POLITICA_PRIVACIDADE]) {
+        gravar(
+          p.caminho,
+          montarHtml(modelo, {
+            titulo: p.titulo,
+            descricao: p.descricao,
+            caminho: p.caminho,
+            tipo: 'website',
+            jsonLd: {
+              '@context': 'https://schema.org',
+              '@type': 'WebPage',
+              name: p.titulo,
+              description: p.descricao,
+              inLanguage: 'pt-BR',
+            },
+            conteudo: `<main class="conteudo-estatico">\n${htmlPolitica(p, esc)}\n</main>`,
+          }),
+        )
+      }
+
       fs.writeFileSync(
         path.join(pastaSaida, 'sitemap.xml'),
         sitemap([
@@ -433,6 +455,8 @@ ${DUVIDAS.map((d) => `<h2>${esc(d.pergunta)}</h2>\n<p>${esc(d.resposta)}</p>`).j
             ? [{ caminho: PAGINA_SOBRE.caminho, prioridade: '0.6', frequencia: 'monthly' }]
             : []),
           { caminho: PAGINA_DUVIDAS.caminho, prioridade: '0.5', frequencia: 'monthly' },
+          { caminho: POLITICA_TROCAS.caminho, prioridade: '0.3', frequencia: 'yearly' },
+          { caminho: POLITICA_PRIVACIDADE.caminho, prioridade: '0.3', frequencia: 'yearly' },
           ...Object.values(LINHAS_CATALOGO).map((l) => ({
             caminho: l.caminho,
             prioridade: '0.9',

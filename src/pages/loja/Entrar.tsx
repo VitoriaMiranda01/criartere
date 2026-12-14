@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label'
 import { useLoja } from '@/loja/LojaContext'
 import { CarregandoLoja } from '@/loja/componentes'
 import { RecuperarSenha } from '@/components/common/RecuperarSenha'
+import { POLITICA_PRIVACIDADE } from '@/loja/politicas'
 
 interface EstadoNavegacao {
   voltarPara?: string
@@ -288,6 +289,19 @@ export default function Entrar() {
                 )}
               </button>
             </form>
+
+            {modo === 'cadastrar' && (
+              <p className="mt-3 text-[11px] text-[#6B4B36] text-center leading-relaxed">
+                Ao criar sua conta, você concorda com a{' '}
+                <Link
+                  to={POLITICA_PRIVACIDADE.caminho}
+                  className="font-semibold text-[#8C5636] underline-offset-4 hover:underline"
+                >
+                  política de privacidade
+                </Link>
+                .
+              </p>
+            )}
 
             <div className="mt-4 pt-3.5 border-t border-[#DFC3AE]/50 flex flex-col items-center gap-1.5">
               <button

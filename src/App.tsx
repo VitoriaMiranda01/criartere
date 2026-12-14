@@ -10,6 +10,7 @@ import { FecharTeclado } from '@/components/common/FecharTeclado'
 
 import Layout from './components/Layout'
 import Login from './pages/Login'
+import { POLITICA_PRIVACIDADE, POLITICA_TROCAS } from './loja/politicas'
 const Index = lazy(() => import('./pages/Index'))
 const Pedidos = lazy(() => import('./pages/Pedidos'))
 const Orcamentos = lazy(() => import('./pages/Orcamentos'))
@@ -39,6 +40,7 @@ const LojaEntrar = lazy(() => import('./pages/loja/Entrar'))
 const LojaNaoEncontrada = lazy(() => import('./pages/loja/NaoEncontrada'))
 const LojaRedefinirSenha = lazy(() => import('./pages/loja/RedefinirSenha'))
 const LojaDuvidas = lazy(() => import('./pages/loja/Duvidas'))
+const LojaPolitica = lazy(() => import('./pages/loja/Politica'))
 const LojaConta = lazy(() => import('./pages/loja/Conta'))
 const LojaFinalizar = lazy(() => import('./pages/loja/Finalizar'))
 const LojaPedidoEnviado = lazy(() => import('./pages/loja/PedidoEnviado'))
@@ -93,6 +95,14 @@ const App = () => (
                 <Route path="busca" element={<LojaCatalogo key="busca" modoBusca />} />
                 <Route path="sobre" element={<LojaSobre />} />
                 <Route path="duvidas" element={<LojaDuvidas />} />
+                <Route
+                  path="trocas-e-devolucoes"
+                  element={<LojaPolitica politica={POLITICA_TROCAS} />}
+                />
+                <Route
+                  path="privacidade"
+                  element={<LojaPolitica politica={POLITICA_PRIVACIDADE} />}
+                />
                 <Route path="favoritos" element={<LojaFavoritos />} />
                 <Route path="carrinho" element={<LojaCarrinho />} />
                 <Route path="entrar" element={<LojaEntrar />} />

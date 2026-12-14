@@ -54,9 +54,14 @@ export const DUVIDAS: Duvida[] = [
       'Adicione os produtos ao carrinho e toque em "Finalizar pedido". Depois a gente conversa pelo WhatsApp para combinar os detalhes, o frete e o sinal. Se preferir, chame direto no WhatsApp.',
   },
   {
+    pergunta: 'Posso desistir de um produto personalizado?',
+    resposta:
+      'Como cada peça personalizada é feita sob medida, a partir de um projeto que você aprova, não aceitamos devolução por simples desistência depois de produzida e entregue corretamente. Se você cancelar antes de aprovar o projeto, devolvemos o sinal inteiro.',
+  },
+  {
     pergunta: 'E se o produto chegar com defeito?',
     resposta:
-      'Fale com a gente pelo WhatsApp. Se for um problema de produção ou defeito, trocamos sem custo para você. Somos muito cuidadosos com a qualidade e com a embalagem de cada pedido.',
+      'Fale com a gente pelo WhatsApp. Se for defeito ou falha nossa, você escolhe: refazemos a peça sem custo ou devolvemos o valor pago. Somos muito cuidadosos com a qualidade e com a embalagem de cada pedido.',
   },
 ]
 

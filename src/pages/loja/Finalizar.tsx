@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ArrowLeft, MessageCircle, ShoppingBag, Store, TicketPercent, Truck, X } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { useSeo } from '@/lib/seo'
+import { POLITICA_PRIVACIDADE, POLITICA_TROCAS } from '@/loja/politicas'
 import { cn } from '@/lib/utils'
 import { Obrigatorio, Opcional } from '@/components/common/MarcadorCampo'
 import { Input } from '@/components/ui/input'
@@ -520,6 +521,26 @@ export default function Finalizar() {
               {erro}
             </p>
           )}
+
+          {/* Regra de trocas dos personalizados informada antes da compra */}
+          <p className="text-[11px] text-[#6B4B36] leading-relaxed">
+            Produtos personalizados são feitos sob medida, a partir de um projeto que você aprova, e
+            não são devolvidos por simples desistência. Ao enviar, você concorda com a{' '}
+            <Link
+              to={POLITICA_TROCAS.caminho}
+              className="font-semibold text-[#8C5636] underline-offset-4 hover:underline"
+            >
+              política de trocas
+            </Link>{' '}
+            e a{' '}
+            <Link
+              to={POLITICA_PRIVACIDADE.caminho}
+              className="font-semibold text-[#8C5636] underline-offset-4 hover:underline"
+            >
+              política de privacidade
+            </Link>
+            .
+          </p>
 
           <button
             type="submit"
